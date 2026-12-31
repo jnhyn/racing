@@ -181,7 +181,7 @@ const Sim = (() => {
   const OUT_CLEAR = 6; // 리타이어한 차가 트랙에 남아 있는 시간(초)
   const SAFE_HIT = 6, DAMAGE = 1.4; // 부딪힌 속도(m/s)가 SAFE_HIT를 넘으면, 넘은 만큼 x 배율(%)이 깎임
   // 난이도: damage = 내 차 파손 배율, flat = 배율 대신 충돌 한 번에 깎이는 고정값(%), pace = 상대 차 속도 배율
-  const LEVELS = [{ name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }];
+  const LEVELS = [{ name: '최하', flat: 1, pace: 0.85 }, { name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }];
   const HIT_GAP = 0.5; // flat일 때, 이 시간(초) 안에 이어진 접촉은 한 번의 충돌로 침
   // 피트레인: 위치는 출발선 기준 거리(m). 1랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
   const PIT = { begin: -235, turn: -160, lane: -116, out: 140, end: 185, d: 17, boxD: 21, limit: 80 / 3.6, jack: 0.6, sweep: 0.75, zone: [0.55, 0.8], penalty: 0.45 };
@@ -350,7 +350,7 @@ const Sim = (() => {
     car.onGrass = onGrass;
   }
 
-  let level = LEVELS[1];
+  let level = LEVELS[2];
   function damage(car, closing) {
     if (car.finish !== null || closing <= SAFE_HIT) return;
     if (car.isPlayer && level.flat) {
@@ -488,7 +488,7 @@ const Sim = (() => {
   }
 
   // --- 레이스 진행 ---
-  function createRace(auto = true, map = 0, levelIndex = 1) {
+  function createRace(auto = true, map = 0, levelIndex = 2) {
     track = tracks[map];
     level = LEVELS[levelIndex];
     const cars = [...AI_CARS, { isPlayer: true, pace: 0.9, lane: 0 }].map((info, k) => {
@@ -2398,7 +2398,7 @@ function drawHud() {
 }
 
 // --- 실행 ---
-let race, mapIndex, autoShift = true, levelIndex = 1; // 변속 모드와 난이도는 재시작해도 유지
+let race, mapIndex, autoShift = true, levelIndex = 2; // 변속 모드와 난이도는 재시작해도 유지
 function restart(map = mapIndex) {
   race = Sim.createRace(autoShift, map, levelIndex);
   if (map !== mapIndex) {
