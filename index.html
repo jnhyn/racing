@@ -98,6 +98,10 @@
   #menuBar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
   #menuBar button { padding: 14px 22px; border: 0; border-radius: 4px; background: #333c47; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
   #menuBar #start { padding: 14px 44px; background: #ff4b1f; }
+  #levels { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; }
+  #levels span { margin-right: 4px; }
+  #menuBar #levels button { padding: 11px 15px; border: 3px solid transparent; }
+  #menuBar #levels button.on { border-color: #ffd23c; }
   #menuBar label { font-size: 14px; font-weight: 700; }
   #menuBar input { width: 150px; margin-left: 8px; padding: 12px; border: 2px solid #55606d; border-radius: 4px; background: #12161c; color: #fff; font: inherit; font-size: 16px; user-select: text; }
   #menuBar input:focus { border-color: #ffd23c; outline: 0; }
@@ -154,9 +158,10 @@
     <div id="menuBar">
       <button id="start">레이스 시작</button>
       <label>내 이름 <input id="myName" maxlength="16" placeholder="이름 입력" autocomplete="off" spellcheck="false"></label>
+      <div id="levels"><span>난이도</span></div>
       <button id="menuMode"></button>
       <button id="menuSound"></button>
-      <p>↑ ↓ 팀, ← → 서킷, Enter 시작<br>M 변속 모드, N 소리</p>
+      <p>↑ ↓ 팀, ← → 서킷, Enter 시작<br>D 난이도, M 변속 모드, N 소리</p>
     </div>
   </div>
 </div>
@@ -175,6 +180,9 @@ const Sim = (() => {
   const MAX_RPM = 12000, IDLE_RPM = 3000;
   const OUT_CLEAR = 6; // 리타이어한 차가 트랙에 남아 있는 시간(초)
   const SAFE_HIT = 6, DAMAGE = 1.4; // 부딪힌 속도(m/s)가 SAFE_HIT를 넘으면, 넘은 만큼 x 배율(%)이 깎임
+  // 난이도: damage = 내 차 파손 배율, flat = 배율 대신 충돌 한 번에 깎이는 고정값(%), pace = 상대 차 속도 배율
+  const LEVELS = [{ name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }];
+  const HIT_GAP = 0.5; // flat일 때, 이 시간(초) 안에 이어진 접촉은 한 번의 충돌로 침
   // 피트레인: 위치는 출발선 기준 거리(m). 1랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
   const PIT = { begin: -235, turn: -160, lane: -116, out: 140, end: 185, d: 17, boxD: 21, limit: 80 / 3.6, jack: 0.6, sweep: 0.75, zone: [0.55, 0.8], penalty: 0.45 };
   const SHIFT_CUT = { auto: 0.16, manual: 0.05 };
@@ -306,6 +314,7 @@ const Sim = (() => {
       else if (car.gear > 1 && car.v < GEAR_TOP[car.gear - 2] * 0.78) shift(car, -1);
     }
     car.shiftCut = Math.max(0, car.shiftCut - dt);
+    car.hitGap = Math.max(0, car.hitGap - dt);
 
     const top = GEAR_TOP[car.gear - 1], ratio = Math.max(0, car.v) / top;
     let a = -DRAG * car.v * Math.abs(car.v);
@@ -341,9 +350,15 @@ const Sim = (() => {
     car.onGrass = onGrass;
   }
 
+  let level = LEVELS[1];
   function damage(car, closing) {
-    if (car.finish !== null) return;
-    car.health = Math.max(0, car.health - Math.max(0, closing - SAFE_HIT) * DAMAGE * Math.min(1, 2900 / track.length)); // 긴 서킷은 거리에 맞춰 덜 깎임
+    if (car.finish !== null || closing <= SAFE_HIT) return;
+    if (car.isPlayer && level.flat) {
+      if (car.hitGap <= 0) car.health = Math.max(0, car.health - level.flat);
+      car.hitGap = HIT_GAP;
+      return;
+    }
+    car.health = Math.max(0, car.health - (closing - SAFE_HIT) * DAMAGE * (car.isPlayer ? level.damage : 1) * Math.min(1, 2900 / track.length)); // 긴 서킷은 거리에 맞춰 덜 깎임
   }
 
   function collide(a, b) {
@@ -397,7 +412,7 @@ const Sim = (() => {
     const tx = track.x[i] - Math.sin(track.heading[i]) * car.target;
     const tz = track.z[i] + Math.cos(track.heading[i]) * car.target;
     const err = wrapAngle(Math.atan2(tz - car.z, tx - car.x) - car.h);
-    const want = Math.min(track.speed[track.at(Math.round(car.s / track.step))] * car.pace * track.aiPace, limit);
+    const want = Math.min(track.speed[track.at(Math.round(car.s / track.step))] * car.pace * track.aiPace * level.pace, limit);
     return { throttle: car.v < want, brake: car.v > want + 1.5, steer: clamp(err * 4 / Math.max(car.maxYaw, 0.2), -1, 1) };
   }
 
@@ -473,12 +488,13 @@ const Sim = (() => {
   }
 
   // --- 레이스 진행 ---
-  function createRace(auto = true, map = 0) {
+  function createRace(auto = true, map = 0, levelIndex = 1) {
     track = tracks[map];
+    level = LEVELS[levelIndex];
     const cars = [...AI_CARS, { isPlayer: true, pace: 0.9, lane: 0 }].map((info, k) => {
       const s = track.length - 8 - k * 8, i = track.at(Math.round(s / track.step)), d = k % 2 ? 3 : -3, h = track.heading[i];
       return { ...info, x: track.x[i] - Math.sin(h) * d, z: track.z[i] + Math.cos(h) * d, h, s, d, target: d,
-        v: 0, slip: 0, steer: 0, throttle: false, brake: false, hit: 0, health: 100, outTime: 0, maxYaw: 0, gear: 1, rpm: IDLE_RPM, shiftCut: 0, auto: true, passSide: 0,
+        v: 0, slip: 0, steer: 0, throttle: false, brake: false, hit: 0, hitGap: 0, health: 100, outTime: 0, maxYaw: 0, gear: 1, rpm: IDLE_RPM, shiftCut: 0, auto: true, passSide: 0,
         box: k, pit: null, pitted: false, passed: 0, progress: 0, missed: false, lapStart: 0, laps: [], finish: null };
     });
     const player = cars[cars.length - 1];
@@ -541,7 +557,7 @@ const Sim = (() => {
     rank(race);
   }
 
-  return { LAPS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, step, shift, clamp, wrapAngle };
+  return { LAPS, LEVELS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, step, shift, clamp, wrapAngle };
 })();
 </script>
 
@@ -2033,6 +2049,7 @@ addEventListener('keydown', e => {
     const other = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0;
     if (other) { e.preventDefault(); pickTeam(playerTeam + other); }
     if (e.repeat) return;
+    if (e.code === 'KeyD') pickLevel((levelIndex + 1) % Sim.LEVELS.length);
     if (e.code === 'KeyM') toggleShift();
     if (e.code === 'KeyN') toggleSound();
     // 버튼에 포커스가 있으면 Enter는 그 버튼이 처리
@@ -2381,9 +2398,9 @@ function drawHud() {
 }
 
 // --- 실행 ---
-let race, mapIndex, autoShift = true; // 변속 모드는 재시작해도 유지
+let race, mapIndex, autoShift = true, levelIndex = 1; // 변속 모드와 난이도는 재시작해도 유지
 function restart(map = mapIndex) {
-  race = Sim.createRace(autoShift, map);
+  race = Sim.createRace(autoShift, map, levelIndex);
   if (map !== mapIndex) {
     mapIndex = map;
     track = Sim.tracks[map];
@@ -2415,6 +2432,13 @@ TEAMS.forEach((team, i) => {
   button.addEventListener('click', () => { button.blur(); pickTeam(i); });
   $('teams').append(button);
 });
+Sim.LEVELS.forEach((level, i) => {
+  const button = document.createElement('button');
+  button.textContent = level.name;
+  button.addEventListener('click', () => { button.blur(); pickLevel(i); });
+  $('levels').append(button);
+});
+function pickLevel(i) { levelIndex = i; restart(); }
 function pickTeam(i) { playerTeam = (i + TEAMS.length) % TEAMS.length; applyTeams(); assignSeats(); drawMenu(); }
 function drawMenu() {
   [...$('teams').children].forEach((el, i) => el.classList.toggle('on', i === playerTeam));
@@ -2422,6 +2446,7 @@ function drawMenu() {
     el.classList.toggle('on', i === mapIndex);
     el.querySelector('small').textContent = `${(Sim.tracks[i].length / 1000).toFixed(2)} km, 최고 랩 ${bestLaps[i] < Infinity ? fmt(bestLaps[i]) : '-'}`;
   });
+  [...$('levels').querySelectorAll('button')].forEach((el, i) => el.classList.toggle('on', i === levelIndex));
   $('menuMode').textContent = autoShift ? '자동 변속' : '수동 변속';
   $('menuSound').textContent = muted ? '소리 꺼짐' : '소리 켜짐';
 }
