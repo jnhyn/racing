@@ -97,8 +97,8 @@
   #cards b { display: block; font-size: 18px; }
   #cards span { display: block; word-break: keep-all; min-height: 2.9em; margin: 3px 0 5px; font-size: 13px; line-height: 1.45; color: #c3ccd5; }
   #cards small { font-size: 13px; }
-  @media (max-width: 1330px), (max-height: 700px) { /* 작은 창: 카드 4개씩 두 줄, 설명 생략 */
-    #cards { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 1330px), (max-height: 700px) { /* 작은 창: 카드 3개씩 두 줄, 설명 생략 */
+    #cards { grid-template-columns: repeat(3, 1fr); gap: 8px; }
     #cards svg { height: 48px; margin-bottom: 4px; }
     #cards b { font-size: 16px; }
     #cards span { display: none; }
@@ -192,6 +192,7 @@ const Sim = (() => {
   const TRACTION = 18, POWER = 1150, DRAG = 0.00142;
   const GEAR_TOP = [80, 120, 160, 200, 235, 265, 295, 326].map(k => k / 3.6);
   const MAX_RPM = 12000, IDLE_RPM = 3000;
+  const BRIDGE = 7; // 고가도로 높이(m)
   const OUT_CLEAR = 6; // 리타이어한 차가 트랙에 남아 있는 시간(초)
   const SAFE_HIT = 6, DAMAGE = 1.4; // 부딪힌 속도(m/s)가 SAFE_HIT를 넘으면, 넘은 만큼 x 배율(%)이 깎임
   // 난이도: damage = 내 차 파손 배율, flat = 배율 대신 충돌 한 번에 깎이는 고정값(%), pace = 상대 차 속도 배율
@@ -208,15 +209,7 @@ const Sim = (() => {
 
   // --- 맵: 꼭짓점 [x, z, 코너 반지름]을 직선과 원호로 연결. 메인 직선은 z=0에서 +x 방향, startX가 출발선 ---
   const MAPS = [
-    { name: '초원 서킷', startX: -150, points: [[-400, 0, 100], [450, 0, 110], [450, 260, 45], [150, 180, 60], [100, 420, 70],
-      [-150, 420, 50], [-150, 150, 22], [-196, 150, 22], [-196, 400, 60], [-400, 400, 80], [-460, 200, 200]] },
     { name: '사막 스피드웨이', aiPace: 0.965, startX: -200, points: [[-600, 0, 150], [620, 0, 160], [620, 360, 150], [140, 360, 50], [100, 310, 50], [-600, 310, 130]] },
-    { name: '시티 나이트', startX: -80, points: [[-300, 0, 50], [300, 0, 40], [300, 150, 35], [180, 150, 30], [180, 290, 35], [330, 290, 30],
-      [330, 420, 45], [20, 420, 40], [20, 110, 22], [-26, 110, 22], [-26, 330, 35], [-160, 330, 35], [-160, 180, 35], [-300, 180, 40]] },
-    { name: '설산 서킷', startX: -180, points: [[-450, 0, 80], [500, 0, 90], [570, 220, 65], [380, 320, 60], [430, 520, 65], [190, 600, 80],
-      [70, 420, 60], [-90, 560, 60], [-220, 380, 55], [-420, 480, 65], [-560, 240, 90]] },
-    { name: '해안 그랑프리', startX: -200, points: [[-500, 0, 60], [480, 0, 28], [480, 60, 28], [240, 60, 60], [130, 230, 70], [320, 340, 45],
-      [190, 480, 60], [-150, 480, 90], [-210, 290, 45], [-370, 370, 50], [-540, 230, 70]] },
     // 실제 서킷: 위도/경도 좌표를 미터로 바꾸고 메인 직선이 +x를 향하게 돌린 것 (좌표: github.com/bacinger/f1-circuits, MIT)
     { name: '호주 앨버트 파크', aiPace: 0.965, halfWidth: 7, startX: 0, path: [
       [0, 0], [30, 0], [125.4, 0], [314.2, 0], [325.1, 0], [335, 5.2], [337.9, 8.8], [339.4, 13.4], [344, 24.3], [348.2, 38.9], [356.9, 54], [369.8, 70.5], [380.2, 81.6],
@@ -241,6 +234,51 @@ const Sim = (() => {
       [-328.6, 246], [-326.1, 267.2], [-319.7, 293.5], [-305.4, 320.2], [-288.2, 342.5], [-264.3, 364], [-241.2, 376.7], [-174.2, 399.1], [-145.9, 412.1], [-129.1, 425], [-113.7, 442.1], [-99.7, 462.8],
       [-91, 492.1], [-89.1, 524.5], [-93.4, 547.9], [-106.6, 579.3], [-143.2, 662.1], [-154.5, 679.2], [-168, 694], [-180.7, 701.7], [-195, 711.1], [-208.1, 711.7], [-221.9, 705.2], [-236.2, 691.6],
       [-251.6, 672.8], [-621.5, 74], [-627.7, 63], [-629.1, 45.3], [-622.1, 37.3], [-565.8, 7.5], [-542.9, 4.1], [-499.6, 2.8], [-261.5, 0], [-60, 0], [-30, 0]] },
+    { name: '영국 실버스톤', aiPace: 0.965, halfWidth: 7.5, startX: 0, path: [
+      [0, 0], [30, 0], [75.6, 0], [121.1, 0], [166.7, 0], [212.2, 0], [245.1, 5], [269.7, 15.7], [285.3, 28.2], [303, 52.9], [313.1, 80.2], [320.2, 113.9],
+      [329.4, 171], [339, 227.2], [342, 288.5], [342.2, 326.9], [338.8, 419.7], [333.8, 498.8], [334.3, 529.8], [343.4, 559.7], [361.9, 601.8], [369.2, 625.6], [367.3, 642.8], [361.4, 662.8],
+      [322.6, 743], [317.5, 776.3], [320.2, 800.6], [329.7, 822], [356.9, 868.1], [362.3, 888.7], [361, 912.2], [353.9, 933.1], [332.9, 954.9], [307.1, 970], [272.3, 986.4], [245.2, 999.2],
+      [225.5, 1015.3], [201.5, 1048.5], [153.4, 1122], [-109.8, 1517.9], [-194.3, 1626.7], [-217.8, 1653], [-236, 1666.6], [-256.6, 1674.8], [-277.6, 1678.2], [-296.4, 1674.9], [-317, 1668.3], [-334, 1659],
+      [-348.6, 1645], [-360.1, 1623.9], [-363.5, 1615.8], [-379.7, 1570.1], [-398.7, 1528.9], [-420, 1494.4], [-434.8, 1473.1], [-451.5, 1451.1], [-481.2, 1414.7], [-546.3, 1321], [-553.2, 1315.7], [-563.1, 1313.7],
+      [-573.6, 1317.6], [-606.7, 1342.5], [-617.5, 1345.3], [-627.9, 1343.2], [-636.4, 1338.8], [-647.9, 1325.7], [-659.9, 1310.9], [-674.5, 1287.5], [-684.5, 1262.9], [-690.8, 1238.1], [-695.6, 1210.3], [-695.4, 1199.3],
+      [-692.4, 1188.5], [-685.5, 1178.7], [-668.9, 1156.9], [-420.5, 886.6], [-364.8, 826.8], [-353.3, 815.7], [-334.1, 805.4], [-311.9, 802.1], [-294.1, 803.1], [-269.7, 807.4], [-202.1, 824], [-179.8, 828.6],
+      [-156.5, 831.7], [-129.6, 830.4], [-104.9, 826.4], [-82.1, 816.3], [69.9, 716.2], [79.7, 710.8], [91.5, 706.1], [103.3, 706], [111.8, 710], [119.3, 718], [123.4, 726.8], [140, 813.6],
+      [146.2, 826.2], [155.5, 834.4], [167.2, 836], [180.6, 831.4], [189.6, 821.7], [195.8, 811.2], [208.4, 784.4], [218.5, 761.6], [226.6, 739.1], [231.8, 717], [236, 693.6], [236.5, 669],
+      [232.7, 657.6], [221.5, 642.4], [-200.8, 181.6], [-212.6, 172.6], [-229.1, 162.2], [-250.2, 157.2], [-272.6, 157.8], [-296.1, 166.7], [-305.1, 176], [-312.1, 190.1], [-328.1, 265.5], [-334.8, 280.6],
+      [-347.1, 292.2], [-364.8, 299], [-383.6, 300], [-403.7, 292.9], [-417.3, 281.7], [-425.1, 269.4], [-430.8, 255.3], [-430.7, 240.6], [-426.4, 225.1], [-412.9, 200.5], [-343.2, 88.4], [-322.2, 67.6],
+      [-302, 50.4], [-273.3, 29.9], [-250.2, 16.6], [-221.8, 7.5], [-197.3, 1.9], [-146.4, 0], [-88.2, 0], [-30, 0]] },
+    { name: '모나코', aiPace: 0.965, halfWidth: 5.5, barrier: 3.5, startX: 0, path: [
+      [0, 0], [30, 0], [63, 0], [88.5, 0], [114.8, 0], [132.9, 0], [149.1, 0], [159, 0], [167.9, 0], [181.6, 0], [190, 0], [194.8, 3.2],
+      [197.5, 10.5], [200.1, 28.3], [199.5, 44.2], [200.3, 66.5], [201.5, 97.9], [203.8, 126.3], [217.4, 198.8], [224.3, 238.2], [226.9, 272.7], [226.8, 295.8], [231.7, 314.2], [251.8, 367.9],
+      [259.1, 391.3], [263.7, 425], [265.3, 453], [267.4, 479.7], [271.4, 495], [281.1, 513.9], [296.1, 530.9], [309.1, 540.9], [323.2, 546.1], [338.3, 546.7], [352.7, 545.4], [368.8, 541.1],
+      [384.3, 534.9], [394.3, 524], [405.8, 513.7], [411.1, 508.7], [416.6, 504.1], [428.7, 499.8], [438.8, 499], [447.6, 502], [459.4, 508.8], [467.5, 515], [487.6, 533.8], [597.3, 630],
+      [605.2, 636.8], [607, 645.9], [603, 656.4], [596.2, 663.4], [585.9, 668], [574.9, 668.2], [565.8, 667.7], [558.3, 667.9], [549, 671.6], [541.8, 676.3], [527.4, 684.8], [514.7, 690.3],
+      [507.2, 693.1], [502.6, 698.3], [500.7, 706.2], [502, 715.3], [506.2, 722.4], [512.8, 725.2], [518.7, 722.7], [524.9, 715.6], [555.4, 695.5], [562.5, 692.9], [569.2, 693.4], [574.1, 695.6],
+      [578.7, 698.4], [583.2, 709.4], [586, 726.1], [588.6, 735.3], [591.5, 744.7], [594.8, 757.8], [594.6, 771.6], [590.4, 778.6], [578.8, 780.4], [513, 771.6], [446, 754.3], [403.7, 738.1],
+      [373.9, 721.5], [340.3, 696.1], [312.5, 668.5], [278.7, 630.4], [253.4, 579.2], [241.7, 549.4], [220.6, 491.9], [211, 453.7], [202.7, 397.7], [200.2, 362], [198.2, 342.9], [193.1, 339.3],
+      [188.3, 338.6], [182.9, 337], [177.6, 334.2], [175.6, 327], [174.6, 318.4], [182.8, 310.6], [183.8, 308.6], [179.3, 213.7], [176.4, 168.7], [173.1, 127], [172.3, 117.1], [171.6, 109.6],
+      [165.9, 103.1], [148.1, 92.1], [130.7, 82.5], [113.2, 74.6], [100.6, 70.7], [78.5, 65.8], [40.2, 62.3], [30.6, 61.9], [23.8, 64.1], [17, 69.2], [6.9, 80.8], [-1.5, 88.5],
+      [-10, 91.4], [-22, 91.8], [-104.7, 98.9], [-119.3, 101.3], [-123.9, 102.1], [-130, 101.2], [-134.6, 97.2], [-139.4, 88.8], [-142.6, 80.5], [-148, 78.2], [-159.8, 78.8], [-187, 85.5],
+      [-207.7, 92.1], [-224.1, 99.2], [-246, 111.8], [-265.8, 128.3], [-274.6, 140.6], [-282.8, 154.2], [-286.8, 160.9], [-291.3, 164], [-304.6, 166.3], [-311.3, 161.4], [-314.8, 149.5], [-320.1, 110.5],
+      [-321.3, 85.7], [-320.6, 67.8], [-318.3, 53], [-313.1, 44.9], [-308.9, 41], [-299.8, 40.9], [-292.4, 39.5], [-283.2, 36.7], [-261, 20], [-240.1, 8.5], [-224.5, 0], [-195.5, 0],
+      [-155.3, 0], [-115.2, 0], [-89.4, 0], [-62, 0], [-30, 0]] },
+    { name: '일본 스즈카', aiPace: 0.965, halfWidth: 6.5, bridge: true, startX: 0, path: [
+      [0, 0], [30, 0], [79.7, 0], [129.4, 0], [185.3, 0], [241.3, 0], [297.3, 0], [353.3, 0], [375.7, 1.6], [395, 8.2], [410.7, 16.3], [423.6, 27.2],
+      [432.3, 37.1], [461.3, 82.3], [466.6, 96.8], [467.2, 112], [465.3, 122.9], [457.6, 138.9], [447.3, 150.7], [431.8, 160.4], [411.9, 164.7], [382.4, 161.7], [230.3, 144.9], [209.9, 148.5],
+      [197.9, 156.3], [182.2, 169.9], [154.5, 203], [135.9, 215.9], [117.8, 220.9], [99.6, 220.9], [85.4, 216.4], [16.1, 184.5], [-3.7, 178.8], [-24.5, 178.5], [-42.5, 183.2], [-61.5, 192.2],
+      [-76.6, 204.9], [-109.1, 243.2], [-127.2, 258.3], [-143.2, 265.8], [-163.4, 270.4], [-184.7, 268.5], [-203.3, 262.8], [-218.6, 254.6], [-231, 244.2], [-239.7, 233], [-276.2, 171.2], [-284.3, 159.6],
+      [-297.9, 147.7], [-308.7, 142.2], [-326.2, 136.3], [-343.7, 134.4], [-365.5, 140.4], [-389.3, 150.1], [-416.7, 162.2], [-438.9, 174.4], [-453.8, 184.9], [-472.6, 201.3], [-490.7, 222.6], [-504, 240.2],
+      [-511.8, 257.4], [-516.4, 273], [-523.4, 297.2], [-528.3, 324.7], [-528.4, 360.9], [-524.3, 392.5], [-496.5, 534.5], [-494.5, 542.3], [-501.2, 555.8], [-577.2, 667.5], [-583.5, 673.5], [-594.2, 676.7],
+      [-604.7, 672.8], [-612.6, 668.5], [-690.6, 630.9], [-829.9, 551.8], [-855.7, 537.4], [-867.8, 529.1], [-878.6, 518.4], [-888.8, 506.2], [-897.4, 491.1], [-905.4, 475.4], [-930.2, 427], [-934.6, 420.4],
+      [-941.1, 417.2], [-948.7, 416.3], [-956.8, 418.7], [-964, 423.3], [-968.5, 429.8], [-969.6, 440.5], [-966, 453], [-943.8, 512.2], [-928.3, 558.2], [-920, 586.7], [-916.3, 607.7], [-916, 623.4],
+      [-916.5, 649.6], [-921.3, 673.6], [-930.4, 695.4], [-951, 729.6], [-973.4, 759.4], [-992.9, 779.8], [-1019.8, 801], [-1051.1, 822.8], [-1089, 844.8], [-1114.8, 857.2], [-1139.7, 866.1], [-1165.2, 872.4],
+      [-1194.6, 876.9], [-1228.8, 878.5], [-1255.5, 876.2], [-1282.8, 871.3], [-1373.3, 840.5], [-1414.9, 829.6], [-1432.8, 826.7], [-1449.6, 828.9], [-1465.6, 836.8], [-1480.8, 849.5], [-1495.1, 867.9], [-1506.4, 886.5],
+      [-1516.2, 905.7], [-1522.6, 927], [-1523.4, 948.1], [-1517.3, 966.2], [-1507.5, 979.3], [-1491.3, 991.1], [-1476.9, 997], [-1461, 1001.4], [-1444.1, 1000.6], [-1413.5, 996.5], [-1377.4, 989.6], [-1341.3, 983.6],
+      [-1298.7, 973.4], [-1252.2, 959.8], [-1206.5, 944.5], [-1160.7, 922.9], [-1118.6, 904.6], [-1079.6, 882.3], [-1018.1, 844.6], [-947.9, 805.2], [-865.7, 755.2], [-786.5, 703.6], [-730.3, 669.2], [-655.4, 626.4],
+      [-640.1, 615.1], [-628, 601.3], [-618.5, 584], [-610.5, 566], [-599.1, 531.4], [-591.3, 497.3], [-587.2, 466.7], [-586.3, 432.2], [-590.8, 362.7], [-596.8, 267.7], [-596.9, 242.6], [-595.6, 225.8],
+      [-594.1, 210.8], [-592.5, 200.5], [-589.8, 196.5], [-583.7, 193.2], [-562.9, 190], [-548.4, 187.2], [-540.5, 181.8], [-536.3, 174.1], [-535.1, 161.9], [-536.2, 139.2], [-534.7, 116], [-528.2, 94.1],
+      [-513.6, 72.8], [-497.3, 55.1], [-477.2, 38.8], [-453.4, 25.4], [-431.8, 15.4], [-400.4, 6.1], [-367.6, 1.6], [-330.3, 0], [-276.2, 0], [-222.2, 0], [-168.1, 0], [-114.1, 0],
+      [-60, 0], [-30, 0]] },
   ];
 
   // 실제 서킷 좌표: 점 사이를 곡선으로 잇고 2m 간격으로 나눈 뒤 꺾인 곳을 다듬음
@@ -259,7 +297,7 @@ const Sim = (() => {
     return fine.map((_, i) => [0, 1].map(k => weight.reduce((s, w, j) => s + w * fine[(i + j - 4 + fine.length) % fine.length][k], 0) / sum));
   }
 
-  function buildTrack({ name, aiPace = 1, halfWidth = 8, startX, points: P = [], path }) {
+  function buildTrack({ name, aiPace = 1, halfWidth = 8, bridge, barrier = Infinity, startX, points: P = [], path }) {
     const raw = path ? smoothPath(path) : [];
     P.forEach(([x, z, r], i) => {
       const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length];
@@ -293,12 +331,42 @@ const Sim = (() => {
     const speed = curve.map(k => Math.min(92, Math.sqrt(GRIP * 0.88 / Math.max(Math.abs(k), 1e-4))));
     for (let i = 2 * N; i >= 0; i--) speed[at(i)] = Math.min(speed[at(i)], Math.sqrt(speed[at(i + 1)] ** 2 + 2 * 26 * step));
 
+    // rise = 도로 높이, wall = 중앙선에서 벽까지의 거리. 8자 서킷은 교차점을 나중에 지나는 쪽이 고가도로. over = 아래로 길이 지나가 뚫린 곳
+    const rise = x.map(() => 0), wall = x.map(() => halfWidth + barrier), over = x.map(() => false);
+    if (bridge) {
+      let low = 0, high = 0, min = Infinity;
+      for (let i = 0; i < N; i++) for (let j = i + 50; j < Math.min(N, i + N - 50); j++) {
+        const q = (x[i] - x[j]) ** 2 + (z[i] - z[j]) ** 2;
+        if (q < min) { min = q; low = i; high = j; }
+      }
+      const apart = i => Math.min(...[-1, 0, 1].map(side => { // 다리 양 끝과 가운데에서 아랫길 중앙선까지의 가장 짧은 거리
+        const d = side * (halfWidth + 1.6), px = x[i] - Math.sin(heading[i]) * d - x[low], pz = z[i] + Math.cos(heading[i]) * d - z[low];
+        return Math.abs(-px * Math.sin(heading[low]) + pz * Math.cos(heading[low]));
+      }));
+      for (let k = -100; k <= 100; k++) {
+        const i = at(high + k), t = clamp((Math.abs(k) * step - 14) / 170, 0, 1);
+        rise[i] = BRIDGE * (1 - t * t * (3 - 2 * t));
+        if (rise[i] > 0.2) wall[i] = halfWidth + 0.6;
+        over[i] = Math.abs(k) < 25 && apart(i) < halfWidth + 2.5;
+        if (Math.abs(k) < 14) wall[at(low + k)] = halfWidth + 1.4;
+      }
+    }
+
     // 가장 가까운 트랙 지점: s = 출발선부터의 거리, d = 중앙선 기준 오른쪽(+)/왼쪽(-)
-    function locate(px, pz) {
+    // from(지금까지의 s)을 주면 이어진 길을 우선함: 교차점이나 나란한 길에서 다른 구간으로 튀지 않음
+    function locate(px, pz, from) {
       let best = 0, bd = Infinity;
-      for (let i = 0; i < N; i++) {
-        const q = (px - x[i]) ** 2 + (pz - z[i]) ** 2;
-        if (q < bd) { bd = q; best = i; }
+      const search = (a, b) => {
+        for (let k = a; k < b; k++) {
+          const i = at(k), q = (px - x[i]) ** 2 + (pz - z[i]) ** 2;
+          if (q < bd) { bd = q; best = i; }
+        }
+      };
+      if (from !== undefined) { const k = Math.round(from / step); search(k - 20, k + 21); }
+      if (bd > (halfWidth + 1) ** 2) {
+        const near = best, far = Math.sqrt(bd);
+        search(0, N);
+        if (far < Infinity && Math.sqrt(bd) > far - 8) { best = near; bd = far * far; }
       }
       const h = heading[best], dx = px - x[best], dz = pz - z[best];
       const along = dx * Math.cos(h) + dz * Math.sin(h);
@@ -306,7 +374,7 @@ const Sim = (() => {
       return { i: best, s: (best * step + clamp(along, -step, step) + length) % length, d: side * Math.sqrt(Math.max(0, bd - along * along)) };
     }
     const checkpoints = Math.round(length / CP_GAP);
-    return { name, aiPace, x, z, heading, curve, speed, N, step, length, at, locate, halfWidth, checkpoints, segment: length / checkpoints };
+    return { name, aiPace, x, z, heading, curve, speed, N, step, length, at, locate, rise, wall, over, barrier, halfWidth, checkpoints, segment: length / checkpoints };
   }
   const tracks = MAPS.map(buildTrack);
   let track = tracks[0];
@@ -376,7 +444,7 @@ const Sim = (() => {
   }
 
   function collide(a, b) {
-    if (Math.hypot(a.x - b.x, a.z - b.z) > 6) return;
+    if (Math.hypot(a.x - b.x, a.z - b.z) > 6 || Math.abs(rise(a).y - rise(b).y) > 2) return; // 고가도로 위와 아래는 부딪히지 않음
     for (const fa of [-1.6, 0, 1.6]) for (const fb of [-1.6, 0, 1.6]) { // 차 한 대 = 원 세 개 (서로 끼지 않게 촘촘히)
       const dx = b.x + Math.cos(b.h) * fb - a.x - Math.cos(a.h) * fa;
       const dz = b.z + Math.sin(b.h) * fb - a.z - Math.sin(a.h) * fa;
@@ -422,7 +490,7 @@ const Sim = (() => {
     }
     car.target += clamp(lane - car.target, -5 * dt, 5 * dt);
 
-    const i = track.at(track.locate(car.x, car.z).i + Math.round((7 + Math.abs(car.v) * 0.32) / track.step));
+    const i = track.at(track.locate(car.x, car.z, car.s).i + Math.round((7 + Math.abs(car.v) * 0.32) / track.step));
     const tx = track.x[i] - Math.sin(track.heading[i]) * car.target;
     const tz = track.z[i] + Math.cos(track.heading[i]) * car.target;
     const err = wrapAngle(Math.atan2(tz - car.z, tx - car.x) - car.h);
@@ -522,9 +590,26 @@ const Sim = (() => {
     return race;
   }
 
+  // 모나코 방호벽, 고가도로 난간과 다리 밑 벽: 넘어가지 못하게 안쪽으로 밀어냄
+  function hitWall(car) {
+    const i = track.at(Math.round(car.s / track.step)), deep = Math.abs(car.d) - track.wall[i];
+    if (car.pit || !(deep > 0 && deep < 3)) return;
+    const side = Math.sign(car.d), h = track.heading[i];
+    car.x += Math.sin(h) * deep * side; car.z -= Math.cos(h) * deep * side;
+    car.d -= deep * side;
+    if (car.slip * side > 0) car.slip = 0;
+    car.v *= 0.995;
+    car.hit = Math.max(car.hit, 1.8);
+  }
+  function rise(car) { // 차가 있는 곳의 도로 높이와 기울기
+    const f = car.s / track.step, i = track.at(Math.floor(f)), j = track.at(i + 1), a = track.rise[i], b = track.rise[j];
+    return Math.abs(car.d) > track.halfWidth + 1.7 ? { y: 0, slope: 0 } : { y: a + (b - a) * (f - Math.floor(f)), slope: (b - a) / track.step * Math.cos(car.h - track.heading[i]) };
+  }
+
   // 체크포인트를 순서대로 지나야만 passed가 늘고, 랩과 순위는 passed로만 계산
   function updateProgress(car, race) {
-    Object.assign(car, (({ s, d }) => ({ s, d }))(track.locate(car.x, car.z)));
+    Object.assign(car, (({ s, d }) => ({ s, d }))(track.locate(car.x, car.z, car.s)));
+    hitWall(car);
     const CHECKPOINTS = track.checkpoints;
     const seg = Math.min(CHECKPOINTS - 1, Math.floor(car.s / track.segment));
     if (seg === ((car.passed % CHECKPOINTS) + CHECKPOINTS) % CHECKPOINTS && (Math.abs(car.d) < CP_REACH || car.pit)) {
@@ -571,7 +656,7 @@ const Sim = (() => {
     rank(race);
   }
 
-  return { LAPS, LEVELS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, step, shift, clamp, wrapAngle };
+  return { LAPS, LEVELS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, step, shift, rise, clamp, wrapAngle };
 })();
 </script>
 
@@ -595,20 +680,18 @@ if (!window.ASSETS) $('loading').textContent = 'assets.js 파일이 없습니다
 // 맵별 분위기. 순서는 Sim의 MAPS와 같음. photo: 하늘 사진, high: 해의 최소 높이(도)
 // land의 low(평지), rock(비탈), high(높은 곳): [바닥 사진, 사진 한 장의 크기(m), 색조]
 const THEMES = [
-  { props: 'trees', blurb: '직선과 코너가 고루 섞인 기본 코스', echo: 0.16, photo: 'trees', gain: 1.1, fog: 0.00062, haze: 0xa9b8c8, sunColor: 0xfff1d8, skyLight: 0xc4d8f0, sunSide: 2.4, high: 38, shade: 0.5, ambient: 1.7, sun: 3.8, lawn: 0xffffff,
-    road: 0x55575b, gravel: 0xc4b396, dust: 0x9a8a62, land: { shape: 'soft', seed: 90, low: ['meadow', 7, 0xffffff], rock: ['rock', 34, 0xf0ece4], high: ['forest', 60, 0xc8d8b0], highFrom: 45, steep: 0.17, hill: 46, mount: 300 } },
   { props: 'desert', blurb: '긴 직선과 고속 코너, 시케인 하나', echo: 0.12, photo: 'desert', gain: 1.15, fog: 0.0007, haze: 0xc9b49e, sunColor: 0xffd9a8, skyLight: 0xcfd4e4, sunSide: -0.5, high: 24, shade: 0.5, ambient: 1.6, sun: 4.4,
     road: 0x5c5753, gravel: 0xcfae84, dust: 0xc79a64, land: { shape: 'soft', seed: 400, low: ['sand', 9, 0xffffff], rock: ['cliff', 46, 0xffe8d4], high: ['sand', 14, 0xe8c8a8], highFrom: 60, steep: 0.13, hill: 30, mount: 330, terrace: 42 } },
-  { props: 'city', night: true, blurb: '야간 도심의 연속 저속 코너와 헤어핀', echo: 0.4, photo: 'night', gain: 0.3, tint: 0x8fa8ff, fog: 0.0011, haze: 0x1a2236, sunColor: 0xaec4ff, skyLight: 0x9db0dc, sunSide: -0.9, high: 50, shade: 0.5, ambient: 1.5, sun: 1.2, lawn: 0xb8c8c0,
-    road: 0x4a4e57, gravel: 0x4a5264, dust: 0x4c5361, land: { shape: 'soft', seed: 0, low: ['meadow', 7, 0x9aa8a8], rock: ['rock', 30, 0x8890a0], high: ['meadow', 12, 0x889898], highFrom: 60, steep: 0.3, hill: 8, mount: 70 } },
-  { props: 'snow', blurb: '중속 S자 코너가 이어지는 리듬 코스', echo: 0.24, photo: 'snow', gain: 1.1, fog: 0.0005, haze: 0xb4c4d8, sunColor: 0xffefd8, skyLight: 0xb4ccf0, sunSide: -2.5, high: 26, shade: 0.42, ambient: 1.7, sun: 3.6,
-    road: 0x595d63, gravel: 0xb9bec4, dust: 0xf2f6fa, land: { shape: 'alpine', seed: 0, low: ['snow', 11, 0xffffff], rock: ['rock', 48, 0xb8bcc8], high: ['snow', 30, 0xffffff], highFrom: 120, steep: 0.3, hill: 40, mount: 620 } },
-  { props: 'coast', blurb: '긴 직선 끝 급제동 헤어핀, 추월 승부', echo: 0.13, photo: 'coast', gain: 1.15, fog: 0.0005, haze: 0xa8c0d4, sunColor: 0xfff0d0, skyLight: 0xc0dcf4, sunSide: -0.85, high: 36, shade: 0.5, ambient: 1.7, sun: 4, lawn: 0xfff4d8,
-    road: 0x5a5c60, gravel: 0xd8c49a, dust: 0xc4b07c, land: { shape: 'alpine', seed: 300, low: ['meadow', 7, 0xfff0c8], rock: ['rock', 40, 0xffecd0], high: ['forest', 60, 0xd8d8a8], highFrom: 40, steep: 0.2, hill: 44, mount: 280 } },
-  { props: 'park', blurb: '실제 멜버른 서킷. 호수를 도는 빠른 공원길', echo: 0.14, photo: 'coast', gain: 1.15, fog: 0.0006, haze: 0xa8bccc, sunColor: 0xfff1d6, skyLight: 0xc0d8f0, sunSide: 2.2, high: 38, shade: 0.5, ambient: 1.7, sun: 3.9, lawn: 0xf4f8d8,
+  { props: 'park', water: 'lake', blurb: '실제 멜버른 서킷. 호수를 도는 빠른 공원길', echo: 0.14, photo: 'coast', gain: 1.15, fog: 0.0006, haze: 0xa8bccc, sunColor: 0xfff1d6, skyLight: 0xc0d8f0, sunSide: 2.2, high: 38, shade: 0.5, ambient: 1.7, sun: 3.9, lawn: 0xf4f8d8,
     road: 0x58595c, gravel: 0xd0bc98, dust: 0xa89468, land: { shape: 'soft', seed: 700, low: ['meadow', 7, 0xf4f4d0], rock: ['rock', 34, 0xffffff], high: ['meadow', 20, 0xe0e8c8], highFrom: 60, steep: 0.3, hill: 0, mount: 26 } },
   { props: 'desert', flood: true, blurb: '실제 바레인 서킷. 사막의 야간 조명 레이스', echo: 0.13, photo: 'dusk', gain: 0.36, tint: 0x9cb8ff, fog: 0.0007, haze: 0x4a4c62, sunColor: 0xfff4e4, skyLight: 0xb8bce0, sunSide: 1.2, high: 62, shade: 0.55, ambient: 1.3, sun: 3.1,
     road: 0x5a5a5e, gravel: 0xc8b090, dust: 0xb89a74, land: { shape: 'soft', seed: 150, low: ['sand', 9, 0xe8dccc], rock: ['cliff', 40, 0xd8c8b8], high: ['sand', 14, 0xd8c8b8], highFrom: 60, steep: 0.2, hill: 12, mount: 60 } },
+  { props: 'field', blurb: '실제 영국 서킷. 옛 비행장을 달리는 초고속 코너', echo: 0.13, photo: 'trees', gain: 1.05, fog: 0.0007, haze: 0xb4c0cc, sunColor: 0xfff1dc, skyLight: 0xc4d6ec, sunSide: 2.4, high: 36, shade: 0.45, ambient: 1.75, sun: 3.4, lawn: 0xf4fff0,
+    road: 0x56585c, gravel: 0xc8b48c, dust: 0x9a8a62, land: { shape: 'soft', seed: 90, low: ['meadow', 7, 0xf0ffe8], rock: ['rock', 34, 0xf0ece4], high: ['meadow', 20, 0xd8e8c0], highFrom: 60, steep: 0.3, hill: 5, mount: 34 } },
+  { props: 'city', water: 'harbour', blurb: '실제 모나코 시가지. 항구를 끼고 도는 좁은 길', echo: 0.34, photo: 'coast', gain: 1.15, fog: 0.0005, haze: 0xa8c0d4, sunColor: 0xfff0d0, skyLight: 0xc0dcf4, sunSide: 2.2, high: 40, shade: 0.5, ambient: 1.8, sun: 3.9,
+    road: 0x5a5b5e, gravel: 0x8c8a86, dust: 0x8c8a84, land: { shape: 'soft', seed: 300, low: ['meadow', 7, 0xf0ecd0], rock: ['rock', 40, 0xffecd0], high: ['forest', 60, 0xd8d8a8], highFrom: 70, steep: 0.22, hill: 62, mount: 420 } },
+  { props: 'trees', blurb: '실제 일본 서킷. 고가도로로 교차하는 8자 코스', echo: 0.18, photo: 'trees', gain: 1.1, fog: 0.00062, haze: 0xa9b8c8, sunColor: 0xfff1d8, skyLight: 0xc4d8f0, sunSide: 2.4, high: 38, shade: 0.5, ambient: 1.7, sun: 3.8, lawn: 0xffffff,
+    road: 0x55575b, gravel: 0xc4b396, dust: 0x9a8a62, land: { shape: 'soft', seed: 90, low: ['meadow', 7, 0xffffff], rock: ['rock', 34, 0xf0ece4], high: ['forest', 60, 0xc8d8b0], highFrom: 30, steep: 0.2, hill: 40, mount: 190 } },
 ];
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), powerPreference: 'high-performance' });
 let sharpness = Math.min(devicePixelRatio, 1.5); // 화면이 끊기면 자동으로 낮아짐
@@ -635,6 +718,13 @@ shadowPlane.position.y = 0.015;
 shadowPlane.receiveShadow = true;
 shadowPlane.renderOrder = -2;
 scene.add(shadowPlane);
+
+function layShadow() { // 고가도로에서는 도로 높이와 기울기에 맞춤
+  const p = race.player, { y, slope } = Sim.rise(p);
+  shadowPlane.position.set(p.x, y + 0.015, p.z);
+  shadowPlane.rotation.set(0, y ? -p.h : 0, Math.atan(slope));
+  shadowPlane.renderOrder = y ? 500 : -2;
+}
 
 // 하늘: 실제 하늘을 찍은 360도 사진 (지평선 위쪽)
 const sky = new THREE.Mesh(new THREE.SphereGeometry(4200, 48, 32), new THREE.ShaderMaterial({
@@ -771,7 +861,7 @@ function photo(name, srgb = true) {
   return t;
 }
 const relief = {}; // 빗물 침식을 계산해 만든 산 높이 (0~1, 이어 붙여도 되는 1024x1024)
-for (const name of ['alpine', 'soft']) {
+for (const name of ['soft']) {
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   c.width = c.height = 1024;
   g.drawImage(IMAGES['h_' + name], 0, 0);
@@ -821,16 +911,26 @@ function buildLand(theme) {
     const u = clamp((x - ox) / SIZE * (n - 1), 0, n - 1.001), v = clamp((z - oz) / SIZE * (n - 1), 0, n - 1.001), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * n + i;
     return (grid[k] * (1 - a) + grid[k + 1] * a) * (1 - b) + (grid[k + n] * (1 - a) + grid[k + n + 1] * a) * b;
   };
-  const distAt = sample(near, D), coast = theme.props === 'coast';
+  const distAt = sample(near, D);
+  const shore = new Float32Array(D * D).fill(1); // 물가에서 멀어질수록 1. 물과 그 둘레는 평평하게
+  if (theme.water === 'harbour') for (let k = 0; k < shore.length; k++) {
+    const x = ox + k % D * SIZE / (D - 1), z = oz + Math.floor(k / D) * SIZE / (D - 1);
+    let q = Infinity;
+    if (!inWater(x, z)) water.forEach(([ax, az], n) => {
+      const [bx, bz] = water[(n + 1) % water.length], t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1);
+      q = Math.min(q, Math.hypot(ax + (bx - ax) * t - x, az + (bz - az) * t - z));
+    });
+    shore[k] = q === Infinity ? 0 : smooth(20, 200, q);
+  }
+  const shoreAt = sample(shore, D);
   for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
     const x = ox + i * SIZE / (G - 1), z = oz + j * SIZE / (G - 1), d = distAt(x, z);
-    if (d < 42 && !coast) continue;
+    if (d < 42) continue;
     const rim = smooth(0, 380, Math.min(i, j, G - 1 - i, G - 1 - j) * SIZE / G), soft = reliefAt(relief.soft, x / 1.9 + 200, z / 1.9), big = reliefAt(relief[t.shape], x / 2.3 + t.seed, z / 2.3 + t.seed * 2);
     let h = smooth(42, 300, d) * t.hill * soft * 1.5 + smooth(210, 900, d) * t.mount * (0.1 + big) * 1.35;
     if (t.terrace) { const wob = h + soft * 14, s = wob / t.terrace, f = s - Math.floor(s); h = h * 0.25 + 0.75 * (Math.floor(s) + smooth(0.5, 0.95, f)) * t.terrace * smooth(60, 260, d); } // 층층이 깎인 절벽
     h *= rim;
-    if (coast) h = z < -20 ? (z < -620 ? h * 1.15 - 40 : -6 * smooth(-34, -80, z)) : h * smooth(-20, 110, z);
-    height[j * G + i] = h;
+    height[j * G + i] = h * shoreAt(x, z);
   }
   // 기울기와 움푹한 정도를 텍스처로 구워 픽셀마다 산의 굴곡을 표현
   const px = new Uint8Array(G * G * 4), cell = SIZE / (G - 1), H = (i, j) => height[clamp(j, 0, G - 1) * G + clamp(i, 0, G - 1)];
@@ -880,7 +980,7 @@ function buildLand(theme) {
 }
 
 // --- 나무: 실제 3D 나무를 8방향에서 찍은 사진을 카메라 쪽으로 세움. list: [x, z, 크기, 높이 배율, 회전] ---
-function plant(name, list, { tint = 0xffffff, snow = 0, vary = 0.35 } = {}) {
+function plant(name, list, { tint = 0xffffff, vary = 0.35 } = {}) {
   const [w, h] = META.tree[name], quad = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), geo = new THREE.InstancedBufferGeometry(), at = [], look = [], c = new THREE.Color(tint).multiplyScalar(1.3);
   geo.index = quad.index; geo.attributes.position = quad.attributes.position; geo.attributes.normal = quad.attributes.normal; geo.attributes.uv = quad.attributes.uv;
   list.forEach(([x, z, size = 1, tall = 1, angle = 0], i) => {
@@ -892,20 +992,20 @@ function plant(name, list, { tint = 0xffffff, snow = 0, vary = 0.35 } = {}) {
   geo.setAttribute('look', new THREE.InstancedBufferAttribute(new Float32Array(look), 4));
   const material = new THREE.MeshLambertMaterial({ alphaToCoverage: true });
   material.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { atlas: { value: photo('tree_' + name) }, atlasN: { value: photo('treeN_' + name, false) }, frame: { value: new THREE.Vector3(w, h, snow) }, toSun: { value: sky.material.uniforms.sunDir.value.clone() } });
-    s.vertexShader = s.vertexShader.replace('void main() {', `attribute vec4 at, look; uniform vec3 frame; varying vec4 vCell; varying vec3 vTint, vSide, vFace; varying float vMix;
+    Object.assign(s.uniforms, { atlas: { value: photo('tree_' + name) }, atlasN: { value: photo('treeN_' + name, false) }, frame: { value: new THREE.Vector2(w, h) }, toSun: { value: sky.material.uniforms.sunDir.value.clone() } });
+    s.vertexShader = s.vertexShader.replace('void main() {', `attribute vec4 at, look; uniform vec2 frame; varying vec4 vCell; varying vec3 vTint, vSide, vFace; varying float vMix;
       vec2 cellUv(float k) { k = mod(k, 8.); return vec2((mod(k, 4.) + mix(.004, .996, uv.x)) / 4., 1. - (floor(k / 4.) + 1. - mix(.004, .996, uv.y)) / 2.); }
       void main() {`).replace('#include <begin_vertex>', `
       vec2 d = normalize(cameraPosition.xz - at.xz); vFace = vec3(d.x, 0., d.y); vSide = vec3(d.y, 0., -d.x);
       vec3 transformed = at.xyz + vSide * position.x * frame.x * at.w + vec3(0., position.y * frame.y * at.w, 0.);
       float turn = (atan(-d.y, d.x) - look.x) / 6.2831853 * 8. + 16.;
       vCell = vec4(cellUv(floor(turn)), cellUv(floor(turn) + 1.)); vMix = smoothstep(.3, .7, fract(turn)); vTint = look.yzw;`);
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D atlas, atlasN; uniform vec3 frame, toSun; varying vec4 vCell; varying vec3 vTint, vSide, vFace; varying float vMix; void main() {')
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform sampler2D atlas, atlasN; uniform vec3 toSun; varying vec4 vCell; varying vec3 vTint, vSide, vFace; varying float vMix; void main() {')
       .replace('#include <map_fragment>', `
       vec4 leaf = mix(texture2D(atlas, vCell.xy), texture2D(atlas, vCell.zw), vMix);
       float cover = clamp((leaf.a - .32) / max(fwidth(leaf.a), .1) + .5, 0., 1.); if (cover < .08) discard;
       vec3 ln = normalize(mix(texture2D(atlasN, vCell.xy).xyz, texture2D(atlasN, vCell.zw).xyz, vMix) * 2. - 1.), N = normalize(vSide * ln.x + vec3(0., ln.y, 0.) + vFace * ln.z);
-      diffuseColor = vec4(mix(leaf.rgb * vTint, vec3(.86, .9, .96), frame.z * smoothstep(.0, .65, N.y + leaf.g * .8 - .1)), cover);
+      diffuseColor = vec4(leaf.rgb * vTint, cover);
       N = normalize(N + toSun * .45);`)
       .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(N, 0.)).xyz);');
   };
@@ -951,7 +1051,7 @@ function showWorld(index) {
   u.turn.value = shot.u - az / (Math.PI * 2); // 사진 속 해가 조명 방향과 맞도록 돌림
   u.tint.value.set(theme.tint ?? 0xffffff).multiplyScalar(theme.gain);
   u.sunColor.value.set(theme.sunColor);
-  u.glare.value = theme.night || theme.flood ? 0 : 1;
+  u.glare.value = theme.flood ? 0 : 1;
   u.disc.value.copy(toward(shot.elev * rad));
   u.sunDir.value.copy(toward(Math.max(shot.elev, theme.high) * rad));
   scene.fog.color.set(theme.haze);
@@ -972,6 +1072,7 @@ function showWorld(index) {
     envSky.position.set(0, 0, 0);
     env.add(envSky, floor);
     const reflections = pmrem.fromScene(env, 0.01, 0.1, 6000).texture;
+    water = theme.water === 'lake' ? LAKE : theme.water ? harbour() : [];
     land = buildLand(theme);
     const update = buildTrack(theme);
     worlds[index] = { world, land, reflections, update };
@@ -979,15 +1080,25 @@ function showWorld(index) {
   ({ world, land } = worlds[index]);
   scene.add(world);
   scene.environment = worlds[index].reflections;
-  scene.environmentIntensity = theme.night ? 2.4 : theme.flood ? 1.6 : 0.9; // 밤에는 불빛을 흉내 내 반사를 키움
+  scene.environmentIntensity = theme.flood ? 1.6 : 0.9; // 밤에는 불빛을 흉내 내 반사를 키움
 }
 
 // 앨버트 파크 호수 윤곽 (OpenStreetMap, ODbL). 호주 서킷과 같은 좌표계
 const LAKE = [[893,710],[917,734],[923,758],[919,788],[901,827],[855,888],[805,931],[759,954],[736,956],[670,951],[619,930],[598,914],[564,878],[506,805],[412,661],[296,498],[256,461],[210,431],[174,414],[94,391],[22,386],[-232,405],[-262,413],[-296,430],[-389,496],[-422,508],[-460,513],[-496,506],[-701,412],[-792,392],[-811,378],[-818,365],[-816,338],[-800,278],[-795,278],[-775,253],[-738,244],[-647,239],[-403,275],[-192,291],[14,296],[352,284],[398,274],[401,278],[421,275],[444,267],[450,257],[692,180],[818,152],[832,156],[851,168],[868,198],[876,227],[879,255],[877,285],[870,315],[848,357],[728,473],[706,505],[713,509],[710,514],[704,509],[695,531],[687,541],[704,559],[788,627],[787,632],[890,713]];
-function inLake(x, z) {
+function harbour() { // 모나코 바다: 포르티에에서 라스카스까지 트랙 왼쪽을 따라가는 해안선
+  const list = [], off = track.halfWidth + 10;
+  for (let s = 745; s < 1425; s += 6) { // 반 바퀴 남짓이라 점 번호(2m 간격)로 표시
+    const x = track.x[s] + Math.sin(track.heading[s]) * off, z = track.z[s] - Math.cos(track.heading[s]) * off;
+    if (Math.abs(track.locate(x, z).d) > off - 1) list.push([x, z]);
+  }
+  const [ax, az] = list[0], [bx, bz] = list[list.length - 1];
+  return [...list, [bx - 60, bz + 90], [bx - 400, bz + 260], [-3500, 1500], [-3500, 4500], [4500, 4500], [4500, az + 500], [ax + 500, az + 130], [ax + 60, az + 25]];
+}
+let water = []; // 현재 맵의 물 윤곽
+function inWater(x, z) {
   let inside = false;
-  for (let i = 0, j = LAKE.length - 1; i < LAKE.length; j = i++) {
-    const [ax, az] = LAKE[i], [bx, bz] = LAKE[j];
+  for (let i = 0, j = water.length - 1; i < water.length; j = i++) {
+    const [ax, az] = water[i], [bx, bz] = water[j];
     if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside;
   }
   return inside;
@@ -996,18 +1107,13 @@ function inLake(x, z) {
 function buildTrack(theme) {
   flatOrder = -100;
   let update = () => {}; // 매 프레임 움직일 것 (파도)
-  const color = hex => new THREE.Color(hex), W = track.halfWidth, night = theme.night || theme.flood, city = theme.props === 'city', park = theme.props === 'park';
+  const color = hex => new THREE.Color(hex), W = track.halfWidth, night = theme.flood, city = theme.props === 'city', park = theme.props === 'park';
   const x0 = track.x[0], z0 = track.z[0];
   const spot = (i, d) => [track.x[i] - Math.sin(track.heading[i]) * d, track.z[i] + Math.cos(track.heading[i]) * d];
   const lambert = (hex, options) => new THREE.MeshLambertMaterial({ color: hex, ...options });
   const glow = (hex, power, options) => new THREE.MeshBasicMaterial({ color: color(hex).multiplyScalar(power), ...options }); // 1보다 밝으면 빛이 번짐
 
-  if (theme.props === 'coast') { // 메인 직선 바로 옆이 모래사장과 바다
-    const strip = (depth, z) => new THREE.PlaneGeometry(5200, depth).rotateX(-Math.PI / 2).translate(0, 0, z);
-    addFlat(strip(22, -25), null, surface('beach', 9, { tint: false, depthWrite: false }));
-  }
-  let sea;
-  if (theme.props === 'coast' || park) {
+  if (water.length) {
     const waves = texture(256, 256, (g, S) => { // 이어 붙여도 티 안 나는 물결의 기울기
       const img = g.createImageData(S, S), k = Math.PI * 2 / S;
       const h = (x, y) => [[3, 1, 0], [-2, 4, 1], [5, 3, 2], [1, -6, 4], [7, -5, 5], [-9, 4, 3], [11, 8, 1]].reduce((sum, [a, b, p]) => sum + Math.sin((a * x + b * y) * k + p) / (Math.abs(a) + Math.abs(b)), 0);
@@ -1017,31 +1123,25 @@ function buildTrack(theme) {
       }
       g.putImageData(img, 0, 0);
     }, false);
-    sea = new THREE.MeshStandardMaterial({ color: park ? 0x1c4a56 : 0x0a4f70, roughness: park ? 0.1 : 0.14, metalness: 0, normalMap: waves, normalScale: new THREE.Vector2(1, 1).multiplyScalar(park ? 0.16 : 0.42), depthWrite: false, side: THREE.DoubleSide });
+    const sea = new THREE.MeshStandardMaterial({ color: park ? 0x1c4a56 : 0x0a4f70, roughness: park ? 0.1 : 0.14, metalness: 0, normalMap: waves, normalScale: new THREE.Vector2(1, 1).multiplyScalar(park ? 0.16 : 0.42), depthWrite: false, side: THREE.DoubleSide });
     update = t => waves.offset.set(t * 0.012, t * 0.02);
-    waves.repeat.set(park ? 1 / 14 : 170, park ? 1 / 14 : 80);
+    waves.repeat.set(1 / 14, 1 / 14);
+    const shape = pts => new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2);
     if (park) { // 앨버트 파크 호수: 실제 호수 윤곽
-      const shape = pts => new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))).rotateX(-Math.PI / 2);
       const mx = LAKE.reduce((s, p) => s + p[0], 0) / LAKE.length, mz = LAKE.reduce((s, p) => s + p[1], 0) / LAKE.length;
       addFlat(shape(LAKE.map(([x, z]) => { const l = Math.hypot(x - mx, z - mz); return [x + (x - mx) / l * 2.5, z + (z - mz) / l * 2.5]; })), null, surface('concrete', 5, { color: 0xb8ac98, depthWrite: false, side: THREE.DoubleSide }));
       addFlat(shape(LAKE), null, sea);
-    }
+    } else addFlat(shape(water), null, sea);
   }
-  if (theme.props === 'coast') {
-    const strip = (depth, z) => new THREE.PlaneGeometry(5200, depth).rotateX(-Math.PI / 2).translate(0, 0, z), drift = update;
-    addFlat(strip(2600, -1334), null, sea);
-    const foam = [2.2, 0.8, 0.5].map((w, k) => addFlat(strip(w, -35 - k * 3.2), { color: 0xffffff, transparent: true, opacity: 0.85 - k * 0.25, depthTest: true }));
-    update = t => { drift(t); foam.forEach((f, k) => { f.position.z = Math.sin(t * 0.7 + k * 1.3) * 1.1; }); };
-  }
-
   // 중앙선 기준 d1~d2 띠 (숫자 또는 위치별 함수). colorAt(i)가 null이면 그 구간은 비움
-  function ribbon(d1, d2, colorAt, material) {
+  function ribbon(d1, d2, colorAt, material, raised = false) { // raised: 고가도로 구간만. 바닥 띠와 달리 다리 구조물 위에 그림
     const pos = [], col = [], uv = [], at = (d, i) => typeof d === 'function' ? d(i) : d;
     for (let i = 0; i < track.N; i++) {
       const c = colorAt(i);
-      if (!c) continue;
-      const pt = (k, d) => { const [x, z] = spot(k, at(d, k)); return [x, 0, z]; };
-      const j = track.at(i + 1), a = pt(i, d1), b = pt(i, d2), e = pt(j, d1), f = pt(j, d2);
+      const j = track.at(i + 1);
+      if (!c || raised !== (track.rise[i] > 0 || track.rise[j] > 0)) continue;
+      const pt = (k, d) => { const [x, z] = spot(k, at(d, k)); return [x, track.rise[k], z]; };
+      const a = pt(i, d1), b = pt(i, d2), e = pt(j, d1), f = pt(j, d2);
       pos.push(...a, ...b, ...e, ...b, ...f, ...e);
       for (let n = 0; n < 6; n++) col.push(c.r, c.g, c.b);
       const v = i / 9, w = (i + 1) / 9;
@@ -1053,14 +1153,15 @@ function buildTrack(theme) {
     geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     geo.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
-    addFlat(geo, null, material);
+    const mesh = addFlat(geo, null, material);
+    if (raised) mesh.renderOrder = 200 + flatOrder;
   }
   const ground = (name, size, options) => surface(name, size, { vertexColors: true, depthWrite: false, side: THREE.DoubleSide, ...options });
   if (theme.lawn) { // 트랙 옆 깎은 잔디: 잔디깎이 줄무늬
     const stripes = texture(64, 4, (g, w, h) => { for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#ffffff' : '#d4d8cc'; g.fillRect(k * 16, 0, 16, h); } });
-    for (const side of [-1, 1]) if (side > 0 || theme.props !== 'coast') ribbon(side * W, side * (W + 15.6), () => color(theme.lawn), ground('grass', 4, { map: stripes, tint: false }));
-    if (theme.props === 'coast') ribbon(-W, -W - 5, () => color(theme.lawn), ground('grass', 4, { tint: false }));
+    for (const side of [-1, 1]) ribbon(side * W, side * (W + 15.6), () => color(theme.lawn), ground('grass', 4, { map: stripes, tint: false }));
   }
+  if (city) for (const side of [-1, 1]) ribbon(side * W, side * (W + 15.6), () => color(0x8e8a82), ground('concrete', 5)); // 시가지: 인도와 광장
   // 아스팔트: 주행 라인의 타이어 자국 (가로 = 도로 폭). 결은 실제 아스팔트 사진
   const asphalt = texture(512, 512, (g, S) => {
     g.fillStyle = '#f4f4f4'; g.fillRect(0, 0, S, S);
@@ -1076,16 +1177,18 @@ function buildTrack(theme) {
   const bend = track.curve.map((_, i) => { let sum = 0; for (let k = -14; k <= 14; k++) sum += clamp(track.curve[track.at(i + k)] * 90, -1, 1); return sum / 29; });
   for (const side of [-1, 1]) {
     const wide = i => side * (W + 1.1 + 11 * smooth(0.12, 0.7, -side * bend[i]));
-    ribbon(side * (W + 1), wide, i => -side * bend[i] > 0.12 ? (city ? color(Math.floor(i / 4) % 2 ? 0x27408f : 0x6f7a94) : color(theme.gravel)) : null, ground(city ? 'asphalt' : 'gravel', city ? 3 : 2.6, { bump: 1.3 }));
+    ribbon(side * (W + 1), wide, i => -side * bend[i] > 0.12 ? (city ? color(Math.floor(i / 4) % 2 ? 0xa83228 : 0xd8d4cc) : color(theme.gravel)) : null, ground(city ? 'asphalt' : 'gravel', city ? 3 : 2.6, { bump: 1.3 }));
   }
   const white = color(0xe9e9e4), red = color(0xc02a1e), road = color(theme.road).multiplyScalar(1.15);
   const corner = i => [-8, 0, 8].some(k => Math.abs(track.curve[track.at(i + k)]) > 0.004);
   const kerb = i => corner(i) ? (Math.floor(i / 2) % 2 ? red : white) : null;
-  ribbon(-W - 1.2, -W, kerb, ground('concrete', 3));
-  ribbon(W, W + 1.2, kerb, ground('concrete', 3));
-  ribbon(-W, W, () => road, ground('asphalt', 2.4, { map: asphalt, standard: true, roughness: 0.82, envMapIntensity: 0.45, bump: 0.6 }));
-  ribbon(-W, -W + 0.25, () => white, ground('asphalt', 2.4));
-  ribbon(W - 0.25, W, () => white, ground('asphalt', 2.4));
+  for (const raised of track.rise.some(Boolean) ? [false, true] : [false]) {
+    ribbon(-W - 1.2, -W, kerb, ground('concrete', 3), raised);
+    ribbon(W, W + 1.2, kerb, ground('concrete', 3), raised);
+    ribbon(-W, W, () => road, ground('asphalt', 2.4, { map: asphalt, standard: true, roughness: 0.82, envMapIntensity: 0.45, bump: 0.6 }), raised);
+    ribbon(-W, -W + 0.25, () => white, ground('asphalt', 2.4), raised);
+    ribbon(W - 0.25, W, () => white, ground('asphalt', 2.4), raised);
+  }
 
   // 출발선 체크무늬와 출발 칸
   const paint = [];
@@ -1106,13 +1209,13 @@ function buildTrack(theme) {
     world.add(mesh);
     return mesh;
   };
-  const standSide = theme.props === 'coast' ? 1 : -1; // 해안은 바다가 보이도록 관중석이 안쪽
+  const standSide = -1;
   const busy = (x, z) => x > x0 - 215 && x < x0 + 265 && Math.abs(z - z0) < 58; // 관중석, 피트 건물 자리
   const scatter = (count, min, max, size, tall = () => 1, cluster = 0) => {
     const list = [], reach = Math.min(max, 420), x1 = Math.min(...track.x) - reach, x2 = Math.max(...track.x) + reach, z1 = Math.min(...track.z) - reach, z2 = Math.max(...track.z) + reach;
     for (let tries = 0; list.length < count && tries < count * 60; tries++) {
       const x = rand(x2, x1), z = rand(z2, z1), d = land.distAt(x, z);
-      if (d < min + 3 || d > max || busy(x, z) || theme.props === 'coast' && z < 12 || park && inLake(x, z)) continue;
+      if (d < min + 3 || d > max || busy(x, z) || inWater(x, z)) continue;
       if (cluster && fbm(x / 70, z / 70, 3) < cluster && Math.random() > 0.08) continue; // 숲처럼 모여 자라게
       list.push([x, z, size(), tall(), rand(6.3)]);
     }
@@ -1120,6 +1223,31 @@ function buildTrack(theme) {
   };
   const solids = []; // 구조물은 모아서 한 번에 그림
   const box = (w, h, d, x, y, z, hex) => solids.push([new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex]);
+
+  const face = (...p) => { // 네 점을 잇는 면 (앞뒤 모두 보임)
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3, 2, 1, 0, 3, 2, 0].flatMap(k => p[k]), 3));
+    geo.computeVertexNormals();
+    return geo;
+  };
+  const wallStrip = (i, d, thick, y1, y2, hex) => { // i~i+1 구간의 벽. y1, y2 = 점 번호를 받아 높이를 주는 함수
+    const j = track.at(i + 1), at = (k, e, y) => { const [x, z] = spot(k, d + e); return [x, y(k), z]; };
+    solids.push([face(at(i, 0, y1), at(j, 0, y1), at(j, 0, y2), at(i, 0, y2)), hex], [face(at(i, thick, y1), at(j, thick, y1), at(j, thick, y2), at(i, thick, y2)), hex], [face(at(i, 0, y2), at(j, 0, y2), at(j, thick, y2), at(i, thick, y2)), hex]);
+  };
+  const edge = W + 1.6, SLAB = 0.9, high = k => track.rise[k];
+  track.rise.forEach((y, i) => { // 고가도로: 콘크리트 옹벽 위의 도로, 아랫길 위는 뚫린 다리
+    const j = track.at(i + 1), at = (k, d, y) => { const [x, z] = spot(k, d); return [x, y, z]; };
+    if (!y && !high(j)) return;
+    solids.push([face(at(i, -edge, y - 0.08), at(i, edge, y - 0.08), at(j, edge, high(j) - 0.08), at(j, -edge, high(j) - 0.08)), 0x8c8a86]);
+    for (const side of [-1, 1]) wallStrip(i, side * edge, side * 0.3, k => track.over[i] ? high(k) - SLAB : -0.2, k => high(k) + Math.min(0.9, high(k) * 2), 0xb4b2ac);
+    if (track.over[i]) solids.push([face(at(i, -edge, y - SLAB), at(i, edge, y - SLAB), at(j, edge, high(j) - SLAB), at(j, -edge, high(j) - SLAB)), 0x77756f]);
+    if (track.over[i] !== track.over[j]) solids.push([face(at(j, -edge, 0), at(j, edge, 0), at(j, edge, high(j) - 0.1), at(j, -edge, high(j) - 0.1)), 0xa4a29c]);
+  });
+  if (track.barrier < Infinity) for (let i = 0; i < track.N; i++) for (const side of [-1, 1]) { // 시가지 방호벽. 피트 쪽은 비움
+    const u = (i * track.step + 300) % track.length - 300;
+    if (side > 0 && u > Sim.PIT.turn - 5 && u < Sim.PIT.end + 5) continue;
+    wallStrip(i, side * (W + track.barrier + 1), side * 0.25, () => 0, () => 1, Math.floor(i / 3) % 2 ? 0xe4e2dc : hash(Math.floor(i / 30), side) < 0.5 ? 0xb8281e : 0x28468c);
+  }
 
   // --- 출발선 구조물 ---
   for (const s of [-1, 1]) for (const [dx, dz] of [[-0.6, 0], [0.6, 0], [0, 0.9]]) box(0.22, 9, 0.22, x0 + dx, 4.5, z0 + s * (W + 3 + dz), 0x3a4048);
@@ -1153,8 +1281,8 @@ function buildTrack(theme) {
   people.forEach((_, i) => body.setColorAt(i, shirt.set(pick([0x9c3a30, 0xd8d8d6, 0x2c4468, 0x2b2f36, 0xb8892c, 0x4a6e56, 0x7c848e, 0xc4bca8, 0x5a6472, 0x8c2f3a]))));
   instanced(merge([[new THREE.SphereGeometry(0.105, 6, 4).scale(0.9, 1.15, 1).translate(0, 0.96, 0), 0xc08a66], [new THREE.SphereGeometry(0.115, 6, 3).scale(0.92, 0.9, 1).translate(0, 1.02, 0.025 * standSide), 0x2c2018]]), lambert(0xffffff, { vertexColors: true }), people, { shadow: false, vary: 0.7 });
 
-  // --- 피트 건물: 관중석 맞은편 (해안은 바다라서 없음) ---
-  if (theme.props !== 'coast') {
+  // --- 피트 건물: 관중석 맞은편 ---
+  {
     const z = z0 + 33, cx = x0 + 10;
     box(250, 0.1, 16, cx, 0, z0 + 21.5, 0x6b7078);
     box(240, 5, 12, cx, 2.5, z + 3, 0xd5d9dd);
@@ -1186,7 +1314,6 @@ function buildTrack(theme) {
     };
     const inner = u => Math.max(W, mid(u) - 2.6), outer = u => Math.max(W, mid(u) + 2.6);
     strip(pos, turn, end, inner, outer);
-    if (theme.props === 'coast') strip(pos, lane, out, () => d + 2.6, () => boxD + 2);
     flat(pos, surface('asphalt', 2.4, { color: color(theme.road).multiplyScalar(0.85), side: THREE.DoubleSide }));
     const white = [];
     strip(white, turn + 14, end - 14, inner, u => inner(u) + 0.18);
@@ -1216,7 +1343,7 @@ function buildTrack(theme) {
   const panel = { ad: [[], []], wire: [[], []] }, fencePosts = [];
   for (const side of [-1, 1]) for (let i = 0; i < track.N; i += 4) {
     const d = side * (W + 16), [ax, az] = spot(i, d), [bx, bz] = spot(track.at(i + 4), d);
-    if (busy(ax, az) || busy(bx, bz) || theme.props === 'coast' && az < -8 || park && inLake(ax, az)) continue;
+    if (busy(ax, az) || busy(bx, bz) || inWater(ax, az) || track.rise[i] || track.rise[track.at(i + 4)]) continue;
     if (Math.abs(track.locate(ax, az).d) < W + 15.4 || Math.abs(track.locate(bx, bz).d) < W + 15.4) continue;
     const quad = (out, y1, y2, u1, u2, v1, v2) => {
       const [l, r] = side > 0 ? [[bx, bz], [ax, az]] : [[ax, az], [bx, bz]]; // 트랙에서 봤을 때 글자가 바로 보이게
@@ -1247,7 +1374,7 @@ function buildTrack(theme) {
       const at = Math.floor(rand(track.N)), slip = rand(track.step);
       let [x, z] = spot(at, pick([-1, 1]) * (W + 2.6 + Math.random() ** (theme.lawn ? 0.6 : 1.5) * 19));
       x += Math.cos(track.heading[at]) * slip; z += Math.sin(track.heading[at]) * slip;
-      if (theme.props === 'coast' && z < -13 || theme.props !== 'coast' && busy(x, z) && z > z0 + 12.5 || park && inLake(x, z)) continue;
+      if (busy(x, z) && z > z0 + 12.5 || inWater(x, z) || track.rise[at]) continue;
       const i = track.locate(x, z), out = -Math.sign(i.d) * bend[i.i];
       if (Math.abs(i.d) < W + 2.4 || out > 0.12 && Math.abs(i.d) < W + 1.6 + 11 * smooth(0.12, 0.7, out)) continue; // 자갈밭 위에는 없음
       list.push([x, z, size * rand(1.3, 0.6), 1, rand(3.1), 0]);
@@ -1256,7 +1383,6 @@ function buildTrack(theme) {
     instanced(cardGeometry([0, 1.57].map(a => ({ at, w: 1, h: 0.5, pivot: 0.5, q: turn(0, a, 0), normal: UP }))), lambert(tint, { map: photo(name), alphaTest: 0.35 }), list, { shadow: false, vary: 0.35 });
   };
   const rocks = (kind, tint, count, min, max, size) => instanced(ROCKS[kind], lambert(tint, { map: photo('rock_' + kind) }), scatter(count, min, max, size, () => rand(1.15, 0.7)), { vary: 0.25 });
-  const glass = (map, lit) => new THREE.MeshStandardMaterial(lit ? { color: 0x10161f, roughness: 0.22, metalness: 0.55, emissive: 0xffffff, emissiveIntensity: 1.5, emissiveMap: map } : { map, roughness: 0.25, metalness: 0.65, envMapIntensity: 1.3 });
   const flood = (gap, tall) => { // 서킷을 비추는 높은 조명탑
     const list = [];
     for (let i = 0; i < track.N; i += gap) {
@@ -1268,7 +1394,21 @@ function buildTrack(theme) {
     instanced(merge(lamps), glow(0xfff6e4, 9, { side: THREE.DoubleSide }), list, { vary: 0, shadow: false });
   };
 
-  if (theme.props === 'trees') {
+  if (theme.props === 'field') { // 실버스톤: 평평한 들판, 산울타리와 낮은 숲
+    plant('oak', scatter(900, 26, 420, () => rand(0.8, 0.45), () => 1, 0.5), { tint: 0xe8f8d0 });
+    plant('ash', scatter(700, 24, 420, () => rand(2.1, 1.2), () => 1, 0.5), { tint: 0xe8f4d0 });
+    plant('bush', scatter(900, 20, 360, () => rand(0.9, 0.5), () => 1, 0.44), { tint: 0xdcecc8 });
+    tufts('turf', 0xe8ffc8, 30000, 0.55);
+  } else if (theme.props === 'trees') {
+    const wheel = [], [x, z] = [x0 - 60, z0 - 120]; // 스즈카 관람차
+    for (const s of [-1, 1]) wheel.push([new THREE.TorusGeometry(24, 0.35, 6, 48).translate(x, 29, z + s * 1.6), 0xe8ecf0], ...[-1, 1].map(k => [new THREE.CylinderGeometry(0.5, 0.5, 31, 8).rotateZ(k * 0.36).translate(x + k * 5.4, 14.4, z + s * 3.4), 0xc8ccd2]));
+    for (let k = 0; k < 16; k++) {
+      const a = k * Math.PI / 8;
+      for (const s of [-1, 1]) wheel.push([new THREE.CylinderGeometry(0.14, 0.14, 24, 5).translate(0, 12, 0).rotateZ(a).translate(x, 29, z + s * 1.6), 0xd0d6dc]);
+      wheel.push([new THREE.BoxGeometry(2.6, 2.8, 2.4).translate(x + Math.sin(a) * 24, 27.6 + Math.cos(a) * 24, z), [0xd8342a, 0xf0b428, 0x2c7cc4, 0x38a060][k % 4]]);
+    }
+    const ferris = new THREE.Mesh(merge(wheel), lambert(0xffffff, { vertexColors: true }));
+    world.add(ferris);
     plant('spruce', scatter(900, 24, 420, () => rand(2, 1.1), () => rand(1.15, 0.95), 0.46));
     plant('fir', scatter(800, 26, 420, () => rand(1.05, 0.65), () => rand(1.1, 0.95), 0.46));
     plant('fir2', scatter(500, 24, 420, () => rand(1.1, 0.7), () => 1, 0.46));
@@ -1296,89 +1436,79 @@ function buildTrack(theme) {
         world.add(new THREE.Mesh(merge(deck), lambert(0xffffff, { vertexColors: true })), new THREE.Mesh(merge(light), glow(0xffcf8a, 1.3)));
       }
     }
-  } else if (theme.props === 'snow') {
-    plant('spruce', scatter(1300, 22, 440, () => rand(2.1, 1.1), () => rand(1.15, 0.95), 0.44), { snow: 1 });
-    plant('spruce2', scatter(1100, 22, 440, () => rand(2.1, 1.1), () => rand(1.15, 0.95), 0.44), { snow: 1 });
-    plant('fir', scatter(500, 30, 440, () => rand(1, 0.65), () => 1, 0.46), { snow: 0.8 });
-    rocks('slab', 0xb8bec8, 70, 22, 300, () => Math.random() ** 3 * 3 + 0.4);
-    tufts('dry', 0xf0ead8, 2500, 0.6);
-  } else if (theme.props === 'coast' || park) {
-    if (park) {
-      plant('oak', scatter(900, 24, 420, () => rand(0.85, 0.5), () => 1, 0.36), { tint: 0xf0f8d8 });
-      plant('ash', scatter(1100, 20, 420, () => rand(2.4, 1.4), () => 1, 0.36), { tint: 0xecf0d8 });
-      plant('pine', scatter(200, 24, 420, () => rand(0.85, 0.55), () => 1, 0.4), { tint: 0xd8f0c8 });
-    } else {
-      plant('pine', scatter(620, 20, 330, () => rand(0.75, 0.45), () => 1, 0.4), { tint: 0xd8f4c8 });
-      plant('olive', scatter(520, 19, 300, () => rand(1.6, 1)), { tint: 0xf4f8d8 });
-      plant('quiver2', scatter(120, 18, 120, () => rand(4, 2.6)));
-    }
+  } else if (park) {
+    plant('oak', scatter(900, 24, 420, () => rand(0.85, 0.5), () => 1, 0.36), { tint: 0xf0f8d8 });
+    plant('ash', scatter(1100, 20, 420, () => rand(2.4, 1.4), () => 1, 0.36), { tint: 0xecf0d8 });
+    plant('pine', scatter(200, 24, 420, () => rand(0.85, 0.55), () => 1, 0.4), { tint: 0xd8f0c8 });
     plant('shrub', scatter(420, 18, 260, () => rand(1.1, 0.6)));
     plant('bush', scatter(520, 18, 300, () => rand(0.8, 0.4)), { tint: 0xf4f4d4 });
-    if (!park) {
-      rocks('slab', 0xf4e4cc, 90, 22, 300, () => Math.random() ** 3 * 3 + 0.4);
-      const villas = scatter(60, 34, 330, () => rand(1.2, 0.8));
-      instanced(merge([[new THREE.BoxGeometry(13, 8, 9).translate(0, 2.4, 0), 0xe4d8c4], [new THREE.BoxGeometry(8, 7, 7).translate(8, 1.5, 1), 0xd8c8b0], [new THREE.CylinderGeometry(0.2, 9.4, 3, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.75).translate(0, 7.9, 0), 0x9c4e38],
-        ...[-4, 0, 4].flatMap(x => [1.6, 4.4].flatMap(y => [[new THREE.BoxGeometry(1.4, 1.7, 9.1).translate(x, y, 0), 0x2c3c48]]))]), lambert(0xffffff, { vertexColors: true }), villas, { vary: 0.15 });
-    }
     tufts('turf', 0xf8f8c8, 30000, 0.6);
   }
-  if (city || park) {
-    const facade = lit => texture(256, 512, (g, w, h) => {
-      if (!lit) { // 낮: 유리 외벽
-        g.fillStyle = pick(['#8d9aa6', '#7a8794', '#a8a69e', '#6c7c8c']); g.fillRect(0, 0, w, h);
-        const cw = pick([12, 16, 21]), ch = pick([10, 13]);
-        for (let y = 3; y < h; y += ch) for (let x = 2; x < w; x += cw) { g.fillStyle = `rgba(${pick(['24,36,50', '40,56,72', '60,78,96'])},${rand(0.95, 0.7)})`; g.fillRect(x, y, cw - 3, ch - 3.5); }
-        return;
-      }
-      g.fillStyle = pick(['#131a28', '#1a202c', '#10202b']); g.fillRect(0, 0, w, h);
-      const cw = pick([12, 16, 21]), ch = pick([10, 13]), fill = rand(0.5, 0.25);
-      for (let y = 6; y < h - 26; y += ch) {
-        const floor = Math.random() < 0.12; // 층 전체가 켜진 사무실
-        for (let x = 5; x < w - cw + 3; x += cw) {
-          const on = floor || Math.random() < fill;
-          g.fillStyle = on ? pick(['#ffd894', '#ffeccb', '#f3c67a', '#b9d6f2']) : pick(['#1d2736', '#222e40', '#18202d']);
-          g.globalAlpha = on ? rand(1, 0.45) : 1;
-          g.fillRect(x, y, cw - 4, ch - 4);
-        }
-      }
-      g.globalAlpha = 1; g.fillStyle = '#ffe3b0'; g.fillRect(0, h - 16, w, 11); // 1층 상가
+  if (park) { // 멜버른 도심: 서킷 북쪽의 고층 건물들
+    const facade = () => texture(256, 512, (g, w, h) => { // 유리 외벽
+      g.fillStyle = pick(['#8d9aa6', '#7a8794', '#a8a69e', '#6c7c8c']); g.fillRect(0, 0, w, h);
+      const cw = pick([12, 16, 21]), ch = pick([10, 13]);
+      for (let y = 3; y < h; y += ch) for (let x = 2; x < w; x += cw) { g.fillStyle = `rgba(${pick(['24,36,50', '40,56,72', '60,78,96'])},${rand(0.95, 0.7)})`; g.fillRect(x, y, cw - 3, ch - 3.5); }
     });
-    if (park) { // 멜버른 도심: 서킷 북쪽의 고층 건물들
-      for (let k = 0; k < 4; k++) {
-        const list = Array.from({ length: 24 }, () => { const a = Math.PI / 4 + rand(0.42, -0.42), d = rand(1650, 1250); return [land.cx + Math.cos(a) * d, land.cz + Math.sin(a) * d, rand(2.4, 1.5), Math.random() ** 2 * 1.9 + 0.7, rand(1.5)]; });
-        instanced(new THREE.BoxGeometry(18, 40, 18).translate(0, 18, 0), glass(facade(false), false), list, { vary: 0.3, shadow: false });
-      }
-    } else for (let k = 0; k < 4; k++) {
-      const towers = scatter(95, 40, 420, () => rand(1.3, 0.75), () => Math.random() ** 2 * 1.9 + 0.45);
-      instanced(new THREE.BoxGeometry(18, 40, 18).translate(0, 18, 0), glass(facade(true), true), towers, { vary: 0.3 });
-      instanced(merge([[new THREE.BoxGeometry(18.6, 0.8, 18.6).translate(0, 38.2, 0)], [new THREE.BoxGeometry(7, 3, 6).translate(2, 40, -2)], [new THREE.CylinderGeometry(0.1, 0.15, 7, 5).translate(-5, 41.5, 4)]]), lambert(0x2a3342), towers);
-      instanced(new THREE.SphereGeometry(0.35, 8, 6).translate(-5, 45, 4), glow(0xff2a1a, 5), towers.filter((_, i) => i % 3 === 0), { vary: 0, shadow: false });
+    for (let k = 0; k < 4; k++) {
+      const list = Array.from({ length: 24 }, () => { const a = Math.PI / 4 + rand(0.42, -0.42), d = rand(1650, 1250); return [land.cx + Math.cos(a) * d, land.cz + Math.sin(a) * d, rand(2.4, 1.5), Math.random() ** 2 * 1.9 + 0.7, rand(1.5)]; });
+      instanced(new THREE.BoxGeometry(18, 40, 18).translate(0, 18, 0), new THREE.MeshStandardMaterial({ map: facade(), roughness: 0.25, metalness: 0.65, envMapIntensity: 1.3 }), list, { vary: 0.3, shadow: false });
     }
-    if (city) plant('ash', scatter(260, 19, 70, () => rand(2.2, 1.5)), { tint: 0xe8ecd8 });
-    if (city) plant('oak', scatter(150, 24, 90, () => rand(0.6, 0.42)));
-    if (city) tufts('turf', 0xffffff, 12000, 0.7);
   }
-
-  // 야간 가로등과 바닥에 비친 빛
-  if (city) {
-    const lamps = [], pools = [];
-    for (let i = 0; i < track.N; i += 15) {
-      const side = i % 30 ? 1 : -1, [x, z] = spot(i, side * (W + 4.5)), [px, pz] = spot(i, side * (W - 2));
-      if (Math.abs(track.locate(x, z).d) < W + 4) continue;
-      lamps.push([x, z, 1, 1, -track.heading[i] + (side > 0 ? 0 : Math.PI), 0]);
-      pools.push([new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2).translate(px, 0, pz)]);
+  if (city) { // 모나코: 길가와 산비탈을 메운 밝은 건물, 항구의 요트, 터널
+    const clear = (x, z, r) => land.distAt(x, z) > W + r && Math.abs(track.locate(x, z).d) > W + r && !busy(x, z) && !inWater(x, z);
+    const blocks = [[], [], [], []], placed = [];
+    const place = (x, z, size, tall, angle, r) => {
+      if (!clear(x, z, r) || placed.some(([a, b, c]) => Math.hypot(a - x, b - z) < 11 * (c + size))) return;
+      placed.push([x, z, size]);
+      blocks[placed.length % 4].push([x, z, size, tall, angle]);
+    };
+    for (const row of [0, 1]) for (let i = 0; i < track.N; i += 5) for (const side of [-1, 1]) {
+      const d = side * (W + 21 + row * 24), [x, z] = spot(i, d);
+      place(x, z, rand(1.05, 0.85), rand(0.95, 0.5) + row * 0.25, -track.heading[i], 17);
     }
-    instanced(merge([[new THREE.CylinderGeometry(0.09, 0.14, 9, 7).translate(0, 4.5, 0)], [new THREE.BoxGeometry(0.12, 0.12, 4).translate(0, 9, -1.9)]]), lambert(0x59626e), lamps, { vary: 0 });
-    instanced(new THREE.BoxGeometry(0.5, 0.12, 1.3).translate(0, 8.9, -3.4), glow(0xffe0ae, 7), lamps, { vary: 0, shadow: false });
-    const pool = texture(128, 128, (g, S) => {
-      const f = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-      f.addColorStop(0, 'rgba(255,230,196,.26)'); f.addColorStop(0.5, 'rgba(255,222,180,.09)'); f.addColorStop(1, 'rgba(255,190,120,0)');
-      g.fillStyle = f; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 9000 && placed.length < 1000; k++) {
+      const x = rand(Math.max(...track.x) + 520, Math.min(...track.x) - 520), z = rand(Math.max(...track.z) + 300, z0 - 560);
+      if (land.heightAt(x, z) < 190) place(x, z, rand(1.25, 0.8), rand(1, 0.4) + (Math.random() < 0.08 ? 1.1 : 0), rand(1.5), 34);
+    }
+    blocks.forEach((list, k) => {
+      const walls = texture(256, 256, (g, w, h) => { // 창문 덧문과 발코니
+        g.fillStyle = ['#ead9b8', '#e6c3a0', '#efe6d4', '#dcb9a0'][k]; g.fillRect(0, 0, w, h);
+        for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) {
+          const a = x * w / 6 + 12, b = y * h / 8 + 7;
+          g.fillStyle = ['#5f8277', '#7c8f9c', '#4f7468', '#8c6a52'][k]; g.fillRect(a - 4, b, 27, 18);
+          g.fillStyle = '#35424c'; g.fillRect(a + 3, b, 13, 18);
+          if (x % 2) { g.fillStyle = 'rgba(70,64,58,.75)'; g.fillRect(a - 6, b + 15, 31, 4); }
+        }
+        g.fillStyle = 'rgba(255,255,255,.45)'; for (let y = 1; y < 8; y++) g.fillRect(0, y * h / 8, w, 1.5);
+      });
+      instanced(new THREE.BoxGeometry(18, 40, 16).translate(0, 12, 0), lambert(0xffffff, { map: walls }), list, { vary: 0.18 });
+      instanced(merge([[new THREE.BoxGeometry(18.8, 0.9, 16.8).translate(0, 32.2, 0), 0xe0d4c0], [new THREE.CylinderGeometry(6, 12.4, 3, 4, 1).rotateY(Math.PI / 4).scale(1, 1, 0.9).translate(0, 34, 0), 0xa85a3e]]), lambert(0xffffff, { vertexColors: true }), list, { vary: 0.25, shadow: false });
     });
-    const geo = merge(pools), uv = [];
-    pools.forEach(([p]) => uv.push(...p.toNonIndexed().attributes.uv.array));
-    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    addFlat(geo, { map: pool, transparent: true, blending: THREE.AdditiveBlending });
+    plant('pine', scatter(260, 15, 420, () => rand(0.5, 0.3)), { tint: 0xd8f4c8 });
+    plant('olive', scatter(260, 14, 300, () => rand(1.3, 0.8)), { tint: 0xf4f8d8 });
+    const palms = [];
+    for (let i = 0; i < track.N; i += 9) { const [x, z] = spot(i, (i % 2 ? 1 : -1) * (W + 7.5)); if (Math.abs(track.locate(x, z).d) > W + 7 && !busy(x, z) && !inWater(x, z)) palms.push([x, z, rand(3.6, 2.6), 1, rand(6)]); }
+    plant('quiver2', palms);
+    const boats = [], [x1, x2, z1, z2] = [Math.min(...track.x), Math.max(...track.x), Math.min(...track.z), Math.max(...track.z)];
+    for (let k = 0; k < 6000 && boats.length < 130; k++) {
+      const x = rand(x2, x1 - 250), z = rand(z2 + 250, z1), size = rand(1.5, 0.6);
+      if (inWater(x, z) && land.distAt(x, z) > W + 16 + 9 * size && !boats.some(([a, b]) => Math.hypot(a - x, b - z) < 24)) boats.push([x, z, size, 1, rand(0.25, -0.25) + (Math.random() < 0.5 ? Math.PI / 2 : -Math.PI / 2), 0]);
+    }
+    const hull = new THREE.Shape([[-9, -2.4], [3, -2.5], [7, -1.6], [10.5, 0], [7, 1.6], [3, 2.5], [-9, 2.4]].map(v => new THREE.Vector2(...v)));
+    instanced(merge([[new THREE.ExtrudeGeometry(hull, { depth: 2.2, bevelEnabled: false }).rotateX(-Math.PI / 2), 0xf4f5f6], [new THREE.BoxGeometry(10, 1.5, 3.6).translate(-1.5, 2.9, 0), 0xe8ebee], [new THREE.BoxGeometry(9, 0.7, 3.7).translate(-1.2, 3, 0), 0x22303c], [new THREE.BoxGeometry(6, 1.2, 3).translate(-2.4, 4.2, 0), 0xf4f5f6], [new THREE.CylinderGeometry(0.07, 0.1, 4, 5).translate(-3, 6.5, 0), 0xd0d4d8]]), lambert(0xffffff, { vertexColors: true }), boats, { vary: 0.08 });
+    // 터널: 산 쪽은 벽, 바다 쪽은 기둥. 헬리콥터 시점에서는 차가 보이도록 숨김
+    const tunnel = [], lights = [];
+    for (let i = 800; i < 975; i++) {
+      const j = track.at(i + 1), at = (k, d, y) => { const [x, z] = spot(k, d); return [x, y, z]; }, a = -W - 5, b = W + 5;
+      tunnel.push([face(at(i, a, 7), at(i, b, 7), at(j, b, 7), at(j, a, 7)), 0x9a948a], [face(at(i, a, 8.2), at(i, b, 8.2), at(j, b, 8.2), at(j, a, 8.2)), 0xb4aa98], [face(at(i, b, 0), at(j, b, 0), at(j, b, 8.2), at(i, b, 8.2)), 0xc8bca4], [face(at(i, a, 7), at(j, a, 7), at(j, a, 8.2), at(i, a, 8.2)), 0xd0c4ac]);
+      if (i % 4 === 0) { const [x, z] = spot(i, a + 0.3); tunnel.push([new THREE.BoxGeometry(0.7, 7, 0.7).translate(x, 3.5, z), 0xc8bca4]); }
+      if (i % 6 < 3) for (const d of [-3, 3]) lights.push([face(at(i, d - 0.25, 6.9), at(i, d + 0.25, 6.9), at(j, d + 0.25, 6.9), at(j, d - 0.25, 6.9))]);
+    }
+    const roof = world.userData.roof = new THREE.Group(), shell = new THREE.Mesh(merge(tunnel), lambert(0xffffff, { vertexColors: true }));
+    shell.castShadow = true;
+    roof.add(shell, new THREE.Mesh(merge(lights), glow(0xffe0b0, 3)));
+    world.add(roof);
   }
 
   const structure = new THREE.Mesh(merge(solids), surface('concrete', 4, { flat: false, vertexColors: true }));
@@ -1952,8 +2082,10 @@ function drawCars(dt) {
     rearWing.visible = c.health > 30;
     light.material = c.brake ? MATERIALS.lightOn : MATERIALS.lightOff;
     const shake = c.onGrass ? Math.min(Math.abs(c.v), 25) * 0.002 : 0;
-    car.position.set(c.x, land.heightAt(c.x, c.z) + Math.random() * shake, c.z);
+    const road = Sim.rise(c);
+    car.position.set(c.x, land.heightAt(c.x, c.z) + road.y + Math.random() * shake, c.z);
     car.rotation.y = -c.h;
+    car.rotation.z = Math.atan(road.slope);
     wheels.forEach(w => { w.rotation.z -= c.v / 0.36 * dt; });
     spins.forEach(w => { w.visible = close && Math.abs(c.v) > 14; }); // 빨리 돌면 휠 살이 번져 보임
     discs.forEach(w => { w.material = hot ? MATERIALS.discHot : MATERIALS.discCold; }); // 급제동하면 브레이크 디스크가 달아오름
@@ -1992,7 +2124,7 @@ let nextPuff = 0, dustColor = new THREE.Color();
 function puff(c, back, side, color, options) { // 차 기준 앞뒤/좌우 위치에서 입자 하나를 뿜음
   const cos = Math.cos(c.h), sin = Math.sin(c.h), spread = options.spread ?? 1.5, keep = options.keep ?? 0.2;
   Object.assign(puffs[nextPuff++ % SMOKE], {
-    x: c.x + cos * back - sin * side, y: options.y ?? 0.2, z: c.z + sin * back + cos * side,
+    x: c.x + cos * back - sin * side, y: (options.y ?? 0.2) + Sim.rise(c).y, z: c.z + sin * back + cos * side,
     vx: cos * c.v * keep + (Math.random() - 0.5) * spread, vy: Math.random() * (options.rise ?? 1), vz: sin * c.v * keep + (Math.random() - 0.5) * spread,
     fall: options.fall ?? 0, size: options.size, grow: options.grow ?? 3, alpha: options.alpha, color, life: options.life, max: options.life,
   });
@@ -2048,6 +2180,7 @@ function nextView() {
 function moveCamera(dt) {
   const view = VIEWS[inMenu || race.player.pit?.stopped && VIEWS[viewIndex].eye ? 0 : viewIndex]; // 타이어 교체 중에는 바퀴가 보이는 바깥 시점으로
   camera.near = view.near ?? 1;
+  if (world.userData.roof) world.userData.roof.visible = view.name !== '헬리콥터';
   carViews[19].helmet.visible = view.name !== '운전석';
   const p = race.player, fast = clamp(Math.abs(p.v) / 89, 0, 1);
   if (inMenu) { // 메뉴에서는 내 차 주위를 천천히 돎
@@ -2063,13 +2196,13 @@ function moveCamera(dt) {
   if (view.eye) {
     const cos = Math.cos(p.h), sin = Math.sin(p.h), base = carViews[19].car.position.y, [x, y] = view.eye, [far, height] = view.look;
     camera.position.set(p.x + cos * x, base + y, p.z + sin * x);
-    camera.lookAt(p.x + cos * far, base + height, p.z + sin * far);
+    camera.lookAt(p.x + cos * far, base + height + far * Sim.rise(p).slope, p.z + sin * far);
     camera.fov += (view.fov + fast * 10 - camera.fov) * (1 - Math.exp(-4 * dt));
     camera.updateProjectionMatrix();
     return;
   }
   const back = view.back + fast * 1.8 - pitView * 1.2, aim = camHeading + pitView * 0.85, cos = Math.cos(aim), sin = Math.sin(aim), look = view.look[0] - pitView * 7;
-  const ground = land.heightAt(p.x, p.z), cx = p.x - cos * back, cz = p.z - sin * back;
+  const ground = land.heightAt(p.x, p.z) + Sim.rise(p).y, cx = p.x - cos * back, cz = p.z - sin * back;
   camera.position.set(cx, Math.max(ground + view.up, land.heightAt(cx, cz) + 1.5), cz);
   camera.lookAt(p.x + cos * look, ground + view.look[1] + pitView * 0.9, p.z + sin * look);
   camera.fov += (view.fov + fast * 20 - camera.fov) * (1 - Math.exp(-4 * dt));
@@ -2350,20 +2483,18 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) hush(
 
 // --- 해설과 팀 라디오: 문장마다 미리 만든 음성(voices.js)을 이어서 재생. 대사를 바꾸면 make-voices.mjs를 다시 실행 ---
 const COMMENTARY = [ // 맵별 해설: [출발 전, 마지막 랩, 나머지는 달리는 동안 섞어서]
-  ['Welcome to the Meadow Circuit! Long straights, and a bit of everything.', 'Final lap at the Meadow Circuit! This is not over yet!',
-    'Watch the tight middle section. This is where the gaps open up.', 'What a beautiful day for racing out here.', 'A proper all-round test, this circuit.', 'The mountains in the distance, and twenty cars at full speed.'],
   ['Welcome to the Desert Speedway! Top speed is everything here.', 'Final lap in the desert! It is flat out from here!',
     'Look at these straights. Get in behind, and make the move.', 'The engines are screaming down that straight.', 'The heat out here is brutal.', 'Only one chicane to break the rhythm. It catches people out.'],
-  ['City Night! Racing under the lights, between the buildings.', 'Final lap under the lights! Hold your nerve!',
-    'One slow corner after another. There is no room for mistakes.', 'Listen to those engines echo around the city.', 'Traction is everything on these streets.', 'The whole city is awake tonight.'],
-  ['Welcome to the Snow Mountain Circuit! Rhythm is the key here.', 'Final lap in the mountains! Keep that rhythm going!',
-    'Left, right, left again. Smooth hands make the lap time.', 'Snow on the peaks, and fire on the track.', 'Miss one apex here, and you miss the next three.', 'The cold air is giving these engines extra bite.'],
-  ['The Coastal Grand Prix! Watch the braking at the end of the straight.', 'Final lap by the sea! It is now or never!',
-    'Down to the hairpin. This is the place to overtake.', 'The sea on one side, and pure speed on the other.', 'Brake too late here, and you are a passenger.', 'What a view. Not that the drivers have time to enjoy it.'],
   ['Welcome to Albert Park, Melbourne! Fast and flowing around the lake.', 'Final lap in Melbourne! What a fight this is!',
     'Through the park they go. These corners are seriously quick.', 'The Melbourne crowd is loving this.', 'You need real confidence to be fast around here.', 'Around the lake they go, nose to tail.'],
   ['Welcome to Sakhir, Bahrain! Night racing in the desert.', 'Final lap in Bahrain! The chequered flag is waiting!',
     'Heavy braking into turn one. That is the big overtaking spot.', 'The floodlights are on, and the sparks are flying.', 'This track punishes the brakes, again and again.', 'Sand on the racing line makes it treacherous.'],
+  ['Welcome to Silverstone! The home of British motor racing.', 'Final lap at Silverstone! Listen to this crowd!',
+    'Maggotts, Becketts, Chapel. The best sequence of corners in the world.', 'Flat out down the Hangar Straight.', 'This old airfield has seen some incredible races.', 'High speed, high commitment. That is Silverstone.'],
+  ['Welcome to Monaco! The jewel in the crown of Formula One.', 'Final lap in Monaco! One mistake, and you are in the wall!',
+    'The yachts are packed into the harbour today.', 'The barriers are so close, you could touch them.', 'Overtaking here is nearly impossible. Nearly.', 'Threading the needle through the streets of Monte Carlo.'],
+  ['Welcome to Suzuka, Japan! The only figure of eight in Formula One.', 'Final lap at Suzuka! Everything on the line!',
+    'Through the esses, left and right. Drivers adore this place.', 'The track crosses over itself here. What a layout.', 'One thirty R is coming up. Hold on tight.', 'The big wheel is turning, and the fans are on their feet.'],
 ];
 const COLOUR = [ // 모든 맵 공통 해설
   'This is fantastic racing!', 'They are absolutely flying out there.', 'You cannot take your eyes off this.', 'Twenty drivers, and only one winner.', 'The pressure is building now.', 'Look at the commitment through there!',
@@ -2786,7 +2917,7 @@ renderer.setAnimationLoop(now => {
   drawPuffs(dt);
   const { x, z } = race.player;
   sun.position.copy(sky.material.uniforms.sunDir.value).multiplyScalar(150).add(sun.target.position.set(x, 0, z));
-  shadowPlane.position.x = x; shadowPlane.position.z = z;
+  layShadow();
   moveCamera(dt);
   sky.position.copy(camera.position);
   drawHud();
