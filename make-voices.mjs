@@ -9,7 +9,7 @@ const read = name => eval(`(${html.match(new RegExp(`const ${name} = ([\\s\\S]*?
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
 const VALUES = { // 대사의 {자리}에 들어갈 수 있는 모든 값
   d: [...html.matchAll(/drivers: \['([^']+)', '([^']+)'\]/g)].flatMap(m => [m[1], m[2]]).map(n => n.split(' ').pop()),
-  p: range(1, 20), c: range(2, 19), n: range(1, 99), t: range(1, 20), S: ['Right', 'Left'], s: ['right', 'left'],
+  p: range(1, 20), c: range(2, 19), n: range(1, 99), t: range(1, 30), S: ['Right', 'Left'], s: ['right', 'left'],
 };
 const strings = x => typeof x === 'string' ? [x] : typeof x === 'object' ? Object.values(x).flatMap(strings) : [];
 const sentences = x => [...new Set(strings(x).flatMap(text => text.match(/[^.!?]+[.!?]/g)).flatMap(line => {
