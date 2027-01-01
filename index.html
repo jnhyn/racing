@@ -79,6 +79,32 @@
   #result p { margin: 14px 0; font-size: 14px; color: #b4bfca; }
   #result button { width: 100%; padding: 12px; border: 0; border-radius: 4px; background: #ff4b1f; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   #result button + button { margin-top: 8px; background: #333c47; }
+  #watch { left: 20px; top: 159px; width: 330px; max-height: calc(100vh - 179px); overflow-y: auto; pointer-events: auto; }
+  #watchFacts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+  #watchFacts b { display: block; font-size: 20px; }
+  #watchCorner { margin-top: 12px; padding-top: 10px; border-top: 1px solid #333c47; }
+  #watchCorner h2 { font-size: 20px; }
+  #watchCorner ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; padding: 0; list-style: none; }
+  #watchCorner li { padding: 6px 8px; border-radius: 4px; background: #333c47; }
+  #watchCorner li.on { background: #ffd23c; color: #14181e; }
+  #watchCorner small { font-size: 12px; }
+  #watchCorner li b { display: block; font-size: 24px; line-height: 1.1; }
+  #watchCorner p { min-height: 4.5em; margin-top: 8px; font-size: 14px; line-height: 1.5; word-break: keep-all; }
+  #watchPedals { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5px 10px; font-size: 12px; color: #b4bfca; }
+  #watchPedals i { position: relative; height: 9px; border-radius: 3px; background: #333c47; overflow: hidden; }
+  #watchPedals u { position: absolute; inset: 0; background: #3ecf72; transform-origin: left; }
+  #watchPedals i:nth-of-type(2) u { background: #ff2b1c; }
+  #watchPedals i:nth-of-type(3) u { left: calc(50% - 4px); right: auto; width: 8px; background: #ffd23c; }
+  #watchJumps, #watchViews { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  #watch button { padding: 6px 9px; border: 2px solid transparent; border-radius: 4px; background: #333c47; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  #watch button:hover { background: #43505e; }
+  #watch button.on { border-color: #ffd23c; background: #4a4426; }
+  #watch kbd { font: inherit; color: #ffd23c; }
+  #watchKeys { margin-top: 10px; font-size: 13px; line-height: 1.7; }
+  #watchKeys em { font-style: normal; font-weight: 700; color: #3ecf72; }
+  #watchKeys em:nth-of-type(2) { color: #ff6a5c; }
+  #watchKeys em:nth-of-type(3) { color: #ffd23c; }
+  body.watch :is(#board, #damage, #help, #go, #race > :first-child, #race small) { display: none; }
   body.menu .hud:not(#loading) { display: none; }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(20px, 4vw, 56px); overflow-y: auto; background: linear-gradient(rgba(12, 16, 22, .6), rgba(12, 16, 22, 0) 30%, rgba(12, 16, 22, 0) 55%, rgba(12, 16, 22, .75)); }
   #menu { cursor: grab; touch-action: pan-y; }
@@ -120,14 +146,13 @@
   }
   #setup { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
   #setup section { grid-column: span 2; padding: 10px 12px 12px; border-radius: 6px; background: rgba(16, 20, 26, .88); }
-  #setup section:nth-child(n + 4) { grid-column: span 3; }
   #setup #menuView { grid-column: 1 / -1; }
   #setup h2 { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 15px; font-weight: 700; white-space: nowrap; }
   #setup h2 small { font-size: 13px; font-weight: 500; color: #c3ccd5; }
   #setup h2 small.bad { font-weight: 700; color: #ff8a7a; }
   #setup div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   #setup #levels { grid-template-columns: repeat(4, 1fr); }
-  #setup #views { grid-template-columns: repeat(6, 1fr); }
+  #setup #views { grid: auto / auto-flow 1fr; }
   #setup button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 8px; border: 3px solid transparent; border-radius: 5px; background: #333c47; color: #c3ccd5; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   #setup button:not(.on):hover:enabled { background: #43505e; }
   #setup button.on { border-color: #ffd23c; background: #4a4426; color: #fff; }
@@ -193,6 +218,14 @@
 </div>
 <div class="hud" id="times"></div>
 <ol class="hud" id="board"></ol>
+<div class="hud" id="watch" hidden>
+  <div id="watchFacts"><div><span class="label">최고 속도</span><b></b></div><div><span class="label">가장 빠른 코너</span><b></b></div><div><span class="label">지금 횡가속도</span><b></b></div></div>
+  <div id="watchCorner"><h2></h2><ol><li><small>진입</small><b></b></li><li><small>정점</small><b></b></li><li><small>탈출</small><b></b></li></ol><p></p></div>
+  <div id="watchPedals"><span>가속</span><i><u></u></i><span>제동</span><i><u></u></i><span>핸들</span><i><u></u></i></div>
+  <div id="watchJumps"><button>이전 코너 <kbd>←</kbd></button><button>다음 코너 <kbd>→</kbd></button><button>최고 속도 구간 <kbd>1</kbd></button><button>가장 빠른 코너 <kbd>2</kbd></button><button>가장 느린 코너 <kbd>3</kbd></button></div>
+  <div id="watchViews"></div>
+  <p id="watchKeys"><em>초록</em> 가속 <em>빨강</em> 제동 <em>노랑</em> 코너 한계 속도<br><kbd>V</kbd> 시점 <kbd>R</kbd> 처음부터 <kbd>N</kbd> 소리 <kbd>Esc</kbd> 메인 메뉴</p>
+</div>
 <div class="hud" id="map"><canvas width="400" height="260"></canvas></div>
 <div class="hud" id="radio" hidden>
   <div class="row"><span class="label" id="radioWho"></span><div id="radioWave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -250,6 +283,12 @@
     <div class="step">
       <h2>어떻게 달릴까요?</h2>
     <div id="setup">
+      <section id="menuDrive"><h2>운전 <small></small></h2>
+        <div>
+          <button>직접 운전</button>
+          <button>AI 주행 관람</button>
+        </div>
+      </section>
       <section id="menuTime"><h2>시간 <small></small></h2>
         <div>
           <button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="#ffd23c" stroke="#ffd23c"/><path stroke="#ffd23c" d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>낮</button>
@@ -499,7 +538,7 @@ const Sim = (() => {
     const g = clamp(car.gear + dir, 1, 8);
     if (g === car.gear) return;
     car.gear = g;
-    car.shiftCut = SHIFT_CUT[car.auto ? 'auto' : 'manual'];
+    car.shiftCut = SHIFT_CUT[car.auto && !car.expert ? 'auto' : 'manual'];
   }
 
   function stepCar(car, input, dt) { // input: { throttle, brake, steer(-1~1) }
@@ -635,6 +674,109 @@ const Sim = (() => {
     return { throttle: car.v < want, brake: car.v > want + 1.5, steer: clamp(err * 4 / Math.max(car.maxYaw, 0.2), -1, 1) };
   }
 
+  // --- AI 관람: 가장 빠른 주행 라인을 찾아 그대로 달림 ---
+  // 도로 폭 안에서 라인을 조금씩 옮겨 보며, 먼저 굽은 정도를 줄이고 그다음 랩타임을 줄임. 맵과 노면마다 한 번만 계산
+  const lines = {};
+  function racingLine() {
+    const key = track.name + wet;
+    if (lines[key]) return lines[key];
+    const { N, at } = track, hold = wet ? 0.74 : 1, C = Math.floor(N / 8), ctrl = new Float64Array(C); // ctrl: 약 16m마다 둔 조절점의 d
+    const list = () => new Float64Array(N), x = list(), z = list(), d = list(), k = list(), ds = list(), cap = list(), v = list();
+    const edge = track.wall.map(w => Math.min(track.halfWidth - 0.5, w - 1.3)), drag = DRAG * (wet ? WET_DRAG : 1);
+    const knots = track.x.map((_, i) => { const u = i * C / N, q = Math.floor(u), t = u - q; return [q, [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6]]; });
+    const place = i => {
+      const [q, b] = knots[i];
+      d[i] = clamp(b[0] * ctrl[(q - 1 + C) % C] + b[1] * ctrl[q] + b[2] * ctrl[(q + 1) % C] + b[3] * ctrl[(q + 2) % C], -edge[i], edge[i]);
+      x[i] = track.x[i] - Math.sin(track.heading[i]) * d[i];
+      z[i] = track.z[i] + Math.cos(track.heading[i]) * d[i];
+    };
+    const measure = i => { // 굽은 정도(k)와 그 자리의 한계 속도(cap)
+      const a = at(i - 3), b = at(i + 3), j = at(i + 1), ux = x[i] - x[a], uz = z[i] - z[a], wx = x[b] - x[i], wz = z[b] - z[i];
+      k[i] = 2 * (ux * wz - uz * wx) / (Math.hypot(ux, uz) * Math.hypot(wx, wz) * Math.hypot(x[b] - x[a], z[b] - z[a]));
+      ds[i] = Math.hypot(x[j] - x[i], z[j] - z[i]);
+      const bend = Math.max(Math.abs(k[i]), 1e-5);
+      cap[i] = Math.min(95, Math.sqrt(GRIP * hold * 0.995 / bend), 2.13 / bend);
+    };
+    const faster = (u, i) => Math.sqrt(Math.max(1, u * u + 2 * ds[i] * (Math.min(TRACTION * hold, POWER / Math.max(u, 1)) * 0.95 - drag * u * u - Math.min(1, Math.abs(k[i]) * u * u / (GRIP * hold)) * u * 0.05)));
+    const slower = (u, i) => Math.sqrt(u * u + 2 * ds[i] * (BRAKE * hold * 0.97 + drag * u * u)); // u로 줄이려면 바로 앞에서 낼 수 있는 속도
+    const solve = () => { // 가속과 제동을 반영한 속도
+      v.set(cap);
+      for (let n = 0; n < 2 * N; n++) v[at(n + 1)] = Math.min(v[at(n + 1)], faster(v[at(n)], at(n)));
+      for (let n = 2 * N; n > 0; n--) v[at(n - 1)] = Math.min(v[at(n - 1)], slower(v[at(n)], at(n - 1)));
+    };
+    const bendCost = (a, b) => { let sum = 0; for (let i = a; i <= b; i++) sum += k[at(i)] ** 2; return sum; };
+    const timeCost = (a, b) => { // 바뀐 곳 주변만 다시 달려 본 시간
+      const from = a - 60, to = b + 220, run = [], end = v[at(to)];
+      for (let i = from, u = v[at(from)]; i <= to; i++) { u = Math.min(u, cap[at(i)]); run.push(u); u = faster(u, at(i)); }
+      const last = run.length - 1, lost = end - run[last];
+      run[last] = Math.min(run[last], end);
+      for (let n = last; n > 0; n--) run[n - 1] = Math.min(run[n - 1], slower(run[n], at(from + n - 1)));
+      let time = lost * 1.5 / Math.max(10, end);
+      for (let n = 0; n < last; n++) time += 2 * ds[at(from + n)] / (run[n] + run[n + 1]);
+      return time;
+    };
+    const tryMove = (q, wide, by, cost) => { // q번 조절점과 양옆 wide개를 by만큼 옮겨 보고, 나아지지 않으면 되돌림
+      const a = Math.floor((q - wide - 3) * N / C) - 4, b = Math.ceil((q + wide + 3) * N / C) + 4, before = cost(a, b), old = ctrl.slice();
+      const update = () => { for (let i = a; i <= b; i++) place(at(i)); for (let i = a - 3; i <= b + 3; i++) measure(at(i)); };
+      for (let m = -wide; m <= wide; m++) { const n = (q + m + C) % C; ctrl[n] = clamp(ctrl[n] + by * (0.5 + 0.5 * Math.cos(Math.PI * m / (wide + 1))), -7.7, 7.7); }
+      update();
+      if (cost(a, b) < before - 1e-9) return true;
+      ctrl.set(old);
+      update();
+      return false;
+    };
+    const improve = (rounds, cost, steps) => {
+      for (const [wide, by] of steps) for (let r = 0; r < rounds; r++) {
+        for (let q = 0; q < C; q += Math.max(1, wide >> 1)) tryMove(q, wide, by, cost) || tryMove(q, wide, -by, cost);
+        if (cost === timeCost) solve();
+      }
+    };
+    for (let i = 0; i < N; i++) place(i);
+    for (let i = 0; i < N; i++) measure(i);
+    improve(6, bendCost, [[12, 3], [6, 2], [6, 1], [3, 1], [3, 0.5], [1, 0.5], [0, 0.5], [3, 0.25], [1, 0.25], [0, 0.2]]);
+    solve();
+    improve(2, timeCost, [[24, 4], [12, 4], [6, 4], [3, 4], [1, 2], [12, 2], [6, 2], [3, 2], [1, 1], [12, 4], [6, 4], [3, 4], [12, 2], [6, 2], [3, 2], [6, 1], [3, 1], [3, 0.5], [1, 0.5], [3, 0.25], [0, 0.3], [1, 0.2]]);
+    const h = x.map((_, i) => Math.atan2(z[at(i + 1)] - z[at(i - 1)], x[at(i + 1)] - x[at(i - 1)]));
+    return lines[key] = { x, z, d, h, k, v, corners: findCorners(d, v) };
+  }
+  function findCorners(d, v) { // 코너마다 제동 시작(entry), 가장 느린 곳(apex), 안쪽에 붙는 곳(clip), 빠져나온 곳(exit)
+    const { N, at, step, curve } = track, list = [];
+    curve.forEach((bend, i) => {
+      if (Math.abs(bend) < 0.005) return;
+      const last = list[list.length - 1], side = Math.sign(bend);
+      if (last && last.side === side && i - last.exit <= 8) { last.exit = i; last.turn += Math.abs(bend) * step; } else list.push({ side, from: i, exit: i, turn: 0 });
+    });
+    const corners = list.filter(c => c.turn > 0.35);
+    corners.forEach((c, n) => {
+      c.apex = c.from;
+      for (let i = c.from; i <= c.exit; i++) if (v[i] < v[c.apex] - 0.01) c.apex = i;
+    });
+    corners.forEach((c, n) => {
+      const before = n ? corners[n - 1].apex : corners[corners.length - 1].apex - N, after = corners[n + 1]?.from ?? corners[0].from + N, inside = i => d[at(i)] * c.side;
+      c.entry = c.apex; // 앞 코너와의 사이에서 가장 빨랐던 마지막 지점. 출발선보다 앞이면 음수
+      for (let i = c.apex; i > before && (c.apex - i) * step < 250; i--) if (v[at(i)] > v[at(c.entry)] + 0.2) c.entry = i;
+      if (v[at(c.entry)] - v[c.apex] < 2) c.entry = Math.min(c.from, c.apex - Math.round(20 / step)); // 거의 줄이지 않는 코너
+      c.clip = c.from; // 안쪽에 가장 가까운 곳
+      for (let i = c.from; i <= c.exit; i++) if (inside(i) > inside(c.clip)) c.clip = i;
+      const end = Math.max(c.exit, c.apex + Math.round(20 / step));
+      c.exit = end;
+      for (let i = end; i < after && (i - end) * step < 60; i++) if (inside(i) < inside(c.exit)) c.exit = i; // 바깥쪽으로 가장 멀리 나간 곳
+      c.number = n + 1;
+    });
+    return corners;
+  }
+  function expertInput(car) { // 라인의 굽은 만큼 핸들을 꺾고, 벗어난 만큼 바로잡음
+    const line = racingLine(), f = car.s / track.step, i = track.at(Math.floor(f)), j = track.at(i + 1), mix = a => a[i] + (a[j] - a[i]) * (f - Math.floor(f));
+    const ahead = line.k[track.at(Math.round(f + car.v * 0.012 / track.step))], off = wrapAngle(car.h + Math.atan2(car.slip, Math.max(car.v, 5)) - line.h[i] - wrapAngle(line.h[j] - line.h[i]) * (f - Math.floor(f)));
+    const yaw = car.v * ahead - 7 * off - 12 * (car.d - mix(line.d)) / Math.max(car.v, 8), want = mix(line.v);
+    return { throttle: car.v < want, brake: car.v > want + 0.35, steer: clamp(yaw / Math.max(car.maxYaw || Math.min(car.v / 9, GRIP * grip(car) / Math.max(car.v, 1), 2.2), 0.2), -1, 1) };
+  }
+  function jump(race, s) { // 관람 중 그 자리로 옮김. 다음에 출발선을 지날 때부터 다시 시간을 잼
+    const c = race.player, line = racingLine(), i = track.at(Math.round(s / track.step)), v = line.v[i];
+    Object.assign(c, { x: line.x[i], z: line.z[i], h: line.h[i], d: line.d[i], s: i * track.step, v, slip: 0, spin: 0, maxYaw: 0, gear: Math.min(8, 1 + GEAR_TOP.filter(top => top * 0.95 < v).length) });
+    c.passed = Math.floor(c.s / track.segment) + 1 - track.checkpoints;
+  }
+
   // --- 피트스탑: 정해진 길을 따라 자동 주행하고, 타이어 교체만 플레이어가 직접 함 ---
   const ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const pitBox = k => -104 + k * 12;
@@ -708,7 +850,7 @@ const Sim = (() => {
   }
 
   // --- 레이스 진행 ---
-  function createRace(auto = true, map = 0, levelIndex = 2, rain = false, tyre = rain ? 'rain' : 'dry') {
+  function createRace(auto = true, map = 0, levelIndex = 2, rain = false, tyre = rain ? 'rain' : 'dry', watch = false) { // watch: AI가 내 차로 혼자 기록에 도전하는 것을 관람
     track = tracks[map];
     level = LEVELS[levelIndex];
     wet = rain;
@@ -721,11 +863,16 @@ const Sim = (() => {
     const player = cars[cars.length - 1];
     player.auto = auto;
     player.tyre = player.startTyre = tyre;
-    const race = { rain, cars, player, order: [], time: 0, lights: 0, countdown: 0, goAt: 4.6 + Math.random(), started: false };
+    const race = { rain, watch, cars, player, order: [], time: 0, lights: 0, countdown: 0, goAt: 4.6 + Math.random(), started: false };
     cars.forEach(c => {
       c.passed = Math.floor(c.s / track.segment) + 1 - track.checkpoints; // 그리드가 길어 뒤쪽 차는 출발선 전 체크포인트가 더 남아 있음
       updateProgress(c, race);
     });
+    if (watch) {
+      cars.forEach(c => { if (c !== player) Object.assign(c, { health: 0, outTime: OUT_CLEAR }); }); // 다른 차는 트랙에서 뺌
+      player.expert = race.started = true;
+      jump(race, track.length * 0.85);
+    }
     rank(race);
     return race;
   }
@@ -754,10 +901,11 @@ const Sim = (() => {
     const seg = Math.min(CHECKPOINTS - 1, Math.floor(car.s / track.segment));
     if (seg === ((car.passed % CHECKPOINTS) + CHECKPOINTS) % CHECKPOINTS && (Math.abs(car.d) < CP_REACH || car.pit)) {
       car.passed++;
+      if (race.watch && car.passed === 1) car.lapStart = race.time;
       if (car.passed > 1 && car.passed % CHECKPOINTS === 1 && car.finish === null) {
         car.laps.push(race.time - car.lapStart);
         car.lapStart = race.time;
-        if (car.laps.length === LAPS) car.finish = race.time;
+        if (car.laps.length === LAPS && !race.watch) car.finish = race.time;
       }
     }
     const last = (((car.passed - 1) % CHECKPOINTS) + CHECKPOINTS) % CHECKPOINTS;
@@ -785,18 +933,18 @@ const Sim = (() => {
         stepCar(c, { throttle: false, brake: c.v > 1, steer: 0 }, dt);
         continue;
       }
-      if (!c.pitted && !c.laps.length && !c.missed && c.passed > track.checkpoints / 2 && c.s > track.length + PIT.begin) enterPit(c); // 1랩을 돌면 피트로
+      if (!race.watch && !c.pitted && !c.laps.length && !c.missed && c.passed > track.checkpoints / 2 && c.s > track.length + PIT.begin) enterPit(c); // 1랩을 돌면 피트로
       if (c.pit) { stepPit(c, active, dt); continue; }
       const ai = !c.isPlayer || c.finish !== null; // 완주한 플레이어 차는 자동으로 계속 주행
       if (c.isPlayer && c.finish !== null) c.auto = true;
-      stepCar(c, ai ? aiInput(c, active, dt) : input, dt);
+      stepCar(c, race.watch ? expertInput(c) : ai ? aiInput(c, active, dt) : input, dt);
     }
     for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) if (!active[i].pit && !active[j].pit) collide(active[i], active[j]);
     race.cars.forEach(c => updateProgress(c, race));
     rank(race);
   }
 
-  return { LAPS, LEVELS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, step, shift, rise, clamp, wrapAngle };
+  return { LAPS, LEVELS, OUT_CLEAR, MAX_RPM, GEAR_TOP, tracks, PIT, pitBox, pitMark, pitKey, createRace, racingLine, jump, step, shift, rise, clamp, wrapAngle };
 })();
 </script>
 
@@ -1819,7 +1967,10 @@ const teamOf = i => { // 20대를 10개 팀에 두 대씩. 플레이어(19번)�
 };
 
 // 단면 [x, 반폭, 아래 높이, 위 높이, 중심 z, 아래쪽 폭 비율]들을 부드럽게 이어 곡면을 만듦
+let detail = 1; // 부품을 얼마나 촘촘하게 만들지. 내 차는 더 촘촘하게 만듦
 function loft(sections, { side = 1, ring = 30, steps = 6, square = 0.72 } = {}) { // square: 작을수록 네모난 단면
+  ring = Math.round(ring * detail);
+  steps = Math.round(steps * detail);
   const pos = [], index = [], rows = [], full = sections.map(s => [s[0], s[1], s[2], s[3], s[4] ?? 0, s[5] ?? 1]);
   const spline = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
   for (let s = 0; s < full.length - 1; s++) for (let k = 0; k < steps; k++) {
@@ -1870,6 +2021,8 @@ function wing(z1, z2, at, camber = 0.09, stations = 18) {
 
 // 얇게 휜 판: at(u, v)가 [x, y, z]를 돌려줌
 function sheet(at, nu = 14, nv = 8) {
+  nu = Math.round(nu * detail);
+  nv = Math.round(nv * detail);
   const pos = [], index = [];
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) pos.push(...at(i / nu, j / nv));
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; index.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -1881,7 +2034,7 @@ function sheet(at, nu = 14, nv = 8) {
 }
 // 끝이 말려 올라가는 날개. 단면마다 { x, y, z, c(길이), a(각도), r(바깥쪽으로 말린 각도) }
 function sweep(stations, camber = 0.1) {
-  const pos = [], index = [], N = 10, loop = N * 2;
+  const pos = [], index = [], N = Math.round(10 * detail), loop = N * 2;
   for (const { x, y, z, c, a, r } of stations) for (let i = 0; i < loop; i++) {
     const top = i < N, t = ((top ? i : loop - 1 - i) / (N - 1)) ** 1.4, thick = 0.075 * Math.sqrt(t + 0.004) * (1 - t * 0.93);
     const u = t * c, v = (-camber * 4 * t * (1 - t) + (top ? thick : -thick)) * c, up = u * Math.sin(a) + v * Math.cos(a), s = Math.sign(z);
@@ -1895,36 +2048,102 @@ function sweep(stations, camber = 0.1) {
   return geo;
 }
 
-const CAR_PARTS = (() => {
+const buildParts = quality => {
+  detail = quality;
+  const hero = quality > 1, fine = n => Math.round(n * quality); // hero: 가까이서 보이는 내 차
   const box = (w, h, d, x, y, z, tilt = 0, yaw = 0) => new THREE.BoxGeometry(w, h, d).rotateZ(tilt).rotateY(yaw).translate(x, y, z);
-  const ball = (sx, sy, sz, x, y, z) => new THREE.SphereGeometry(1, 20, 14).scale(sx, sy, sz).translate(x, y, z);
+  const ball = (sx, sy, sz, x, y, z) => new THREE.SphereGeometry(1, fine(20), fine(14)).scale(sx, sy, sz).translate(x, y, z);
   const plate = (points, depth, z) => new THREE.ExtrudeGeometry(new THREE.Shape(points.map(p => new THREE.Vector2(...p))), { depth, bevelEnabled: false, curveSegments: 8 }).translate(0, 0, z - depth / 2);
   const rod = (a, b, r = 0.02, flat = r > 0.02 && r < 0.03 ? 0.42 : 1) => { // flat < 1이면 납작한 서스펜션 암
     const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), dir = to.clone().sub(from);
-    return new THREE.CylinderGeometry(flat < 1 ? r * 1.7 : r, flat < 1 ? r * 1.7 : r, dir.length(), 10)
+    return new THREE.CylinderGeometry(flat < 1 ? r * 1.7 : r, flat < 1 ? r * 1.7 : r, dir.length(), fine(10))
       .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP, dir.clone().normalize()))
       .scale(1, flat, 1).translate(...from.add(to).multiplyScalar(0.5).multiply(new THREE.Vector3(1, 1, 1)).toArray());
   };
   const DARK = 0x0f1012, MID = 0x24272b, both = f => [-1, 1].flatMap(f);
 
+  const groove = geo => { // 사이드포드 윗면을 따라 뒤로 흐르는 공기 길
+    if (!hero) return geo;
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = Math.abs(p.getZ(i)), mid = 0.6 - 0.17 * smooth(0.1, -1.4, x), top = 0.57 - 0.3 * smooth(0, -1.5, x);
+      const deep = 0.06 * smooth(0.42, 0.05, x) * smooth(-1.75, -1.2, x) * Math.exp(-(((z - mid) / 0.06) ** 2)) * smooth(top - 0.1, top, y);
+      p.setY(i, y - deep);
+    }
+    geo.computeVertexNormals();
+    pod = p.array;
+    return geo;
+  };
+  let pod;
   const body = merge([
     // 코에서 조종석까지
     [loft([[2.66, 0.06, 0.18, 0.25], [2.5, 0.1, 0.18, 0.31], [2.15, 0.14, 0.2, 0.41], [1.75, 0.18, 0.21, 0.5], [1.3, 0.225, 0.2, 0.59], [0.9, 0.29, 0.17, 0.665], [0.6, 0.34, 0.15, 0.7], [0.2, 0.36, 0.14, 0.7], [-0.25, 0.34, 0.14, 0.69], [-0.7, 0.24, 0.14, 0.62]])],
     // 머리 보호대와 엔진 커버
-    ...both(s => [[loft([[0.42, 0.035, 0.62, 0.71, 0.27], [0.2, 0.06, 0.6, 0.79, 0.27], [-0.15, 0.085, 0.58, 0.86, 0.23], [-0.4, 0.07, 0.55, 0.88, 0.16]], { side: s, ring: 14, steps: 4 })]]),
+    ...both(s => [[loft([[0.42, 0.035, 0.62, 0.71, 0.27], [0.2, 0.06, 0.6, 0.79, 0.27], [-0.15, 0.085, 0.58, 0.86, 0.23], [-0.4, 0.07, 0.55, 0.88, 0.16], ...(hero ? [[-0.7, 0.055, 0.52, 0.86, 0.12], [-1.05, 0.03, 0.45, 0.74, 0.09]] : [])], { side: s, ring: 14, steps: 4 })]]),
     [loft([[-0.2, 0.11, 0.84, 1.05], [-0.26, 0.15, 0.7, 1.1], [-0.5, 0.185, 0.5, 1.115], [-0.9, 0.185, 0.35, 1.04], [-1.35, 0.155, 0.25, 0.9], [-1.8, 0.11, 0.24, 0.72], [-2.2, 0.07, 0.27, 0.55], [-2.42, 0.05, 0.31, 0.46]])],
     [plate([[-0.75, 1.0], [-0.95, 1.09], [-2.0, 1.0], [-2.08, 0.62], [-1.6, 0.72]], 0.014, 0)], // 상어 지느러미
     // 사이드포드: 앞은 높고 넓으며 뒤로 갈수록 낮고 좁게, 아래는 안쪽으로 파임
-    ...both(s => [[loft([[0.68, 0.2, 0.475, 0.63, 0.5, 1], [0.6, 0.235, 0.43, 0.66, 0.515, 0.92], [0.36, 0.255, 0.34, 0.668, 0.53, 0.66], [0, 0.26, 0.27, 0.645, 0.535, 0.52], [-0.5, 0.25, 0.2, 0.555, 0.505, 0.56], [-1, 0.2, 0.17, 0.425, 0.44, 0.78], [-1.5, 0.12, 0.155, 0.29, 0.35, 0.9], [-1.95, 0.045, 0.15, 0.21, 0.27, 1]], { side: s, square: 0.56, ring: 36, steps: 7 })]]),
+    ...both(s => [[groove(loft([[0.68, 0.2, 0.475, 0.63, 0.5, 1], [0.6, 0.235, 0.43, 0.66, 0.515, 0.92], [0.36, 0.255, 0.34, 0.668, 0.53, 0.66], [0, 0.26, 0.27, 0.645, 0.535, 0.52], [-0.5, 0.25, 0.2, 0.555, 0.505, 0.56], [-1, 0.2, 0.17, 0.425, 0.44, 0.78], [-1.5, 0.12, 0.155, 0.29, 0.35, 0.9], [-1.95, 0.045, 0.15, 0.21, 0.27, 1]], { side: s, square: 0.56, ring: 36, steps: 7 }))]]),
     ...both(s => [[loft([[0.68, 0.035, 0.8, 0.86, 0.55], [0.63, 0.085, 0.785, 0.875, 0.56], [0.57, 0.09, 0.785, 0.875, 0.56], [0.55, 0.08, 0.795, 0.865, 0.56]], { side: s, ring: 14, steps: 3, square: 0.6 })]]), // 거울
   ]);
 
-  const louvres = both(s => [0, 1, 2, 3, 4, 5].map(k => [box(0.05, 0.012, 0.14, -0.55 - k * 0.1, 0.645 - k * 0.032, s * 0.43, -0.25, s * 0.25), DARK]));
+  const podTop = (x, z) => { // 사이드포드 윗면 높이: 가까운 꼭짓점들의 가중 평균
+    let sum = 0, total = 0;
+    for (let i = 0; i < pod.length; i += 3) {
+      const d = (pod[i] - x) ** 2 + (Math.abs(pod[i + 2]) - z) ** 2;
+      if (pod[i + 1] > 0.5 - 0.22 * smooth(-0.3, -1.5, x)) { const w = 1 / (d + 2e-5) ** 2; sum += pod[i + 1] * w; total += w; }
+    }
+    return sum / total;
+  };
+  const louvres = both(s => hero ? Array.from({ length: 9 }, (_, n) => [sheet((u, v) => { const z = 0.35 + v * 0.13, x = -0.35 - n * 0.065 - u * 0.02 - v * 0.05; return [x, podTop(x, z) + 0.003, s * z]; }, 2, 6), 0x020202]) : [0, 1, 2, 3, 4, 5].map(k => [box(0.05, 0.012, 0.14, -0.55 - k * 0.1, 0.645 - k * 0.032, s * 0.43, -0.25, s * 0.25), DARK]));
+  const METAL = 0xb4bac0, bolt = (x, y, z, r = 0.006) => [new THREE.CylinderGeometry(r, r, 0.004, 10).translate(x, y, z), METAL];
+  const wheelAt = g => g.rotateZ(0.35).translate(0.42, 0.75, 0); // 운전대 기준 자리로 옮김
+  const extras = !hero ? [] : [
+    // 운전대: 손잡이, 단추, 다이얼, 변속 패들, 변속등
+    ...both(s => [
+      [wheelAt(new THREE.CapsuleGeometry(0.017, 0.085, 6, 14).translate(-0.006, 0, s * 0.128)), 0x15171a],
+      [wheelAt(new THREE.BoxGeometry(0.004, 0.05, 0.06).translate(0.026, 0.01, s * 0.085)), METAL],
+      ...[[0.042, 0xe02020], [0.014, 0x20b04a], [-0.014, 0xf0c020], [-0.042, 0x2a6cf0]].map(([y, hex]) => [wheelAt(new THREE.CylinderGeometry(0.0065, 0.0065, 0.01, 14).rotateZ(Math.PI / 2).translate(-0.019, y, s * 0.092)), hex]),
+      [wheelAt(new THREE.CylinderGeometry(0.011, 0.012, 0.014, 18).rotateZ(Math.PI / 2).translate(-0.02, -0.038, s * 0.04)), 0xd8dce0],
+    ]),
+    ...Array.from({ length: 11 }, (_, n) => [wheelAt(new THREE.SphereGeometry(0.0035, 8, 6).translate(-0.016, 0.054, (n - 5) * 0.011)), n < 4 ? 0x30ff60 : n < 8 ? 0xff3030 : 0x5080ff]),
+    [wheelAt(new THREE.BoxGeometry(0.003, 0.056, 0.1).translate(-0.0165, 0.016, 0)), 0x07131f],
+    ...[0.03, 0.016, 0.002].map((y, n) => [wheelAt(new THREE.BoxGeometry(0.001, 0.006, [0.08, 0.05, 0.065][n]).translate(-0.0185, y, 0)), [0x58e0ff, 0xffffff, 0x58ff8a][n]]),
+    // 안전벨트와 조종석 가장자리 보호대
+    ...both(s => [[sheet((u, v) => [-0.08 + u * 0.32, 0.785 - 0.03 * u * u, s * (0.085 - 0.045 * u) + (v - 0.5) * 0.035], 10, 2), 0xc4161c], [sheet((u, v) => [0.1 + u * 0.02, 0.784 - 0.004 * u, s * 0.068 + (v - 0.5) * 0.05], 2, 2), METAL]]),
+    [new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.14, 0.81, 0.2], [0.15, 0.735, 0.235], [0.45, 0.715, 0.2], [0.6, 0.712, 0], [0.45, 0.715, -0.2], [0.15, 0.735, -0.235], [-0.14, 0.81, -0.2]].map(v => new THREE.Vector3(...v))), 90, 0.017, 12), 0x17191c],
+    // 헤일로 위 작은 날개와 고정부
+    ...both(s => [[sheet((u, v) => [0.3 - u * 0.16, 1.012 + 0.024 * u + 0.006 * Math.sin(v * Math.PI), s * (0.2 + v * 0.085)], 8, 6), DARK], [ball(0.06, 0.022, 0.04, -0.29, 0.81, s * 0.25), DARK]]),
+    // 코: 카메라 포드, 속도 측정관
+    ...both(s => [[ball(0.085, 0.024, 0.036, 2.06, 0.37, s * 0.235), DARK], [rod([2.05, 0.365, s * 0.13], [2.05, 0.368, s * 0.22], 0.01), DARK], [new THREE.CylinderGeometry(0.013, 0.013, 0.004, 18).rotateZ(Math.PI / 2).translate(2.143, 0.37, s * 0.235), 0x28384c]]),
+    [rod([1.03, 0.76, 0], [1.13, 0.765, 0], 0.005), METAL],
+    // 서스펜션 이음매와 브레이크 배관
+    ...both(s => [
+      ...[[1.95, 0.4, 0.165], [1.35, 0.5, 0.235], [1.62, 0.5, 0.67], [1.95, 0.24, 0.14], [1.32, 0.24, 0.21], [1.6, 0.24, 0.67], [-1.7, 0.5, 0.61], [-1.7, 0.22, 0.61]].map(([x, y, z]) => [ball(0.024, 0.02, 0.024, x, y, s * z), 0x6a7077]),
+      [rod([1.4, 0.515, s * 0.24], [1.64, 0.525, s * 0.67], 0.0055), 0xb02020], [rod([-1.45, 0.48, s * 0.17], [-1.68, 0.52, s * 0.6], 0.0055), 0xb02020],
+    ]),
+    // 사이드포드 흡기구 안쪽 날과 바닥 가장자리의 층층 날개, 나사
+    ...both(s => [
+      [box(0.03, 0.005, 0.3, 0.688, 0.555, s * 0.5), MID],
+      ...[0, 1, 2].map(n => [sheet((u, v) => [0.15 - n * 0.36 - u * 0.33, 0.165 + 0.03 * u + 0.016 * v, s * (0.785 + v * 0.06 + 0.01 * Math.sin(u * Math.PI))], 12, 4), DARK]),
+      ...Array.from({ length: 13 }, (_, n) => bolt(0.25 - n * 0.1, 0.1215, s * 0.735)),
+      ...Array.from({ length: 6 }, (_, n) => bolt(1.0 - n * 0.09, 0.1215, s * (0.3 + n * 0.07))),
+    ]),
+    // 배기구: 열로 색이 변한 관과 보조 배기관, 견인 고리
+    ...[[0.0575, 0xa89a86], [0.0578, 0xb08848], [0.0581, 0x7a5a8c], [0.0584, 0x4a6ea0]].map(([r, hex], n) => [new THREE.CylinderGeometry(r, r, 0.045, 36, 1, true).rotateZ(Math.PI / 2).translate(-2.36 - n * 0.045, 0.52, 0), hex]),
+    [new THREE.TorusGeometry(0.0565, 0.004, 10, 36).rotateY(Math.PI / 2).translate(-2.52, 0.52, 0), 0xd0d4d8], [new THREE.CircleGeometry(0.055, 32).rotateY(-Math.PI / 2).translate(-2.44, 0.52, 0), 0x050505],
+    ...both(s => [[new THREE.CylinderGeometry(0.017, 0.017, 0.2, 20, 1, true).rotateZ(Math.PI / 2).translate(-2.43, 0.462, s * 0.052), 0x9a8c78], [new THREE.CircleGeometry(0.016, 20).rotateY(-Math.PI / 2).translate(-2.525, 0.462, s * 0.052), 0x050505]]),
+    [new THREE.TorusGeometry(0.022, 0.005, 8, 24).translate(-2.69, 0.33, 0), 0xd02020],
+    // 뒤 미등 틀, 안테나
+    [box(0.014, 0.105, 0.085, -2.662, 0.355, 0), MID],
+    ...both(s => [[rod([-0.62, 1.1, s * 0.05], [-0.66, 1.19, s * 0.055], 0.004), DARK]]),
+  ];
   const carbon = merge([
+    ...extras,
     // 바닥판, 가장자리 핀, 디퓨저
     [new THREE.ExtrudeGeometry(new THREE.Shape([[1.05, 0.22], [0.72, 0.72], [0.3, 0.8], [-1.05, 0.8], [-1.3, 0.55], [-2.15, 0.5], [-2.15, -0.5], [-1.3, -0.55], [-1.05, -0.8], [0.3, -0.8], [0.72, -0.72], [1.05, -0.22]].map(p => new THREE.Vector2(...p))), { depth: 0.03, bevelEnabled: false }).rotateX(Math.PI / 2).translate(0, 0.125, 0), DARK],
     ...both(s => [...[0, 1, 2, 3].map(k => [sheet((u, v) => [1.1 - k * 0.09 - u * 0.5, 0.1 + v * (0.17 - k * 0.02) * Math.sin(0.5 + u * 1.9), s * (0.26 + k * 0.11 + u * u * (0.2 + k * 0.03) + v * 0.02)], 10, 3), DARK]),
-      [sheet((u, v) => [0.25 - u * 1.35, 0.13 + 0.05 * Math.sin(v * Math.PI) + 0.006 * Math.sin(u * 22), s * (0.76 + v * 0.085)], 48, 6), DARK],
+      [sheet((u, v) => [0.25 - u * 1.35, 0.13 + 0.05 * Math.sin(v * Math.PI) + (hero ? 0 : 0.006) * Math.sin(u * 22), s * (0.76 + v * 0.085)], 48, 6), DARK],
       [sheet((u, v) => [0.1 - u * 1.05, 0.205 + v * 0.03, s * (0.77 + v * 0.06)], 20, 2), MID],
       ...[0.1, 0.35, 0.6, 0.85].map(u => [box(0.012, 0.07, 0.07, 0.1 - u * 1.05, 0.175, s * 0.79), DARK])]),
     [wing(-0.52, 0.52, () => [-1.85, 0.11, 0.75, 0.33], 0.05, 2), DARK],
@@ -1938,11 +2157,11 @@ const CAR_PARTS = (() => {
     ...both(s => [[loft([[0.6, 0.18, 0.49, 0.615, 0.5], [0.684, 0.178, 0.49, 0.615, 0.5]], { side: s, ring: 24, steps: 1, square: 0.5 }), 0x020202], [box(0.02, 0.12, 0.008, 0.69, 0.552, s * 0.5), DARK]]),
     ...louvres.flat(0),
     // 헤일로
-    [new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.3, 0.8, 0.25], [-0.12, 0.93, 0.285], [0.2, 0.985, 0.275], [0.48, 0.985, 0.17], [0.58, 0.98, 0], [0.48, 0.985, -0.17], [0.2, 0.985, -0.275], [-0.12, 0.93, -0.285], [-0.3, 0.8, -0.25]].map(v => new THREE.Vector3(...v))), 48, 0.03, 10), DARK],
+    [new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-0.3, 0.8, 0.25], [-0.12, 0.93, 0.285], [0.2, 0.985, 0.275], [0.48, 0.985, 0.17], [0.58, 0.98, 0], [0.48, 0.985, -0.17], [0.2, 0.985, -0.275], [-0.12, 0.93, -0.285], [-0.3, 0.8, -0.25]].map(v => new THREE.Vector3(...v))), fine(48), 0.03, fine(10)), DARK],
     [loft([[0.62, 0.012, 0.93, 0.99], [0.68, 0.014, 0.8, 0.94], [0.78, 0.018, 0.64, 0.76]], { ring: 10, steps: 3 }), DARK],
     // 거울, 안테나, 카메라
     ...both(s => [[box(0.006, 0.06, 0.145, 0.545, 0.83, s * 0.56), 0x8fa4b8], [rod([0.6, 0.68, s * 0.4], [0.62, 0.81, s * 0.52], 0.01), DARK], [rod([0.52, 0.68, s * 0.34], [0.62, 0.82, s * 0.5], 0.008), DARK]]),
-    [box(0.13, 0.05, 0.2, -0.36, 1.155, 0), DARK], [box(0.03, 0.05, 0.03, -0.36, 1.12, 0), DARK],
+    [hero ? loft([[-0.29, 0.07, 1.14, 1.165], [-0.32, 0.1, 1.13, 1.18], [-0.4, 0.1, 1.13, 1.18], [-0.44, 0.08, 1.14, 1.17]], { ring: 16, steps: 3, square: 0.5 }) : box(0.13, 0.05, 0.2, -0.36, 1.155, 0), DARK], [box(0.03, 0.05, 0.03, -0.36, 1.12, 0), DARK],
     [rod([1.05, 0.64, 0], [1.03, 0.76, 0], 0.006), DARK],
     // 서스펜션
     ...both(s => [
@@ -1962,6 +2181,11 @@ const CAR_PARTS = (() => {
     [ball(0.15, 0.158, 0.14, 0.06, 0.845, 0), 0xf2f2f2],
     [new THREE.SphereGeometry(1, 24, 8, Math.PI * 0.62, Math.PI * 0.76, 1.2, 0.5).scale(0.156, 0.163, 0.146).translate(0.06, 0.845, 0), 0x08090c],
     [new THREE.SphereGeometry(1, 24, 6, 0, Math.PI * 2, 0.35, 0.28).scale(0.154, 0.161, 0.144).translate(0.06, 0.845, 0), 0xd0101c],
+    ...(hero ? [
+      [new THREE.SphereGeometry(1, 48, 8, Math.PI * 0.62, Math.PI * 0.76, 1.13, 0.08).scale(0.158, 0.165, 0.148).translate(0.06, 0.845, 0), 0xd0101c], // 바이저 위 띠
+      [ball(0.05, 0.018, 0.07, 0.17, 0.765, 0), 0x17191c],
+      ...both(s => [[new THREE.CylinderGeometry(0.017, 0.017, 0.006, 20).rotateX(Math.PI / 2).translate(0.065, 0.852, s * 0.144), 0x2a2d31], [ball(0.03, 0.006, 0.012, 0.1, 0.99, s * 0.045), 0x17191c]]),
+    ] : []),
   ]);
 
   // 앞날개: 틈을 두고 겹친 4장. 바깥 끝은 말려 올라가 옆판과 이어짐
@@ -2018,20 +2242,27 @@ const CAR_PARTS = (() => {
   // 바퀴: 타이어(글자 있는 옆면 포함), 휠, 브레이크 디스크, 회전할 때 번져 보이는 판
   const wheel = w => {
     const h = w / 2, half = [[0.224, h - 0.02], [0.236, h - 0.004], [0.262, h + 0.004], [0.292, h + 0.005], [0.318, h - 0.002], [0.338, h - 0.018], [0.351, h - 0.042], [0.3585, h - 0.082]];
-    const tyre = new THREE.LatheGeometry([...half.map(([r, y]) => [r, -y]), [0.36, 0], ...half.toReversed()].map(v => new THREE.Vector2(...v)), 56).rotateX(Math.PI / 2);
-    const lathe = (pts, s) => new THREE.LatheGeometry(pts.map(([r, d]) => new THREE.Vector2(r, h - d)), 40).rotateX(Math.PI / 2).scale(1, 1, s);
+    const tyre = new THREE.LatheGeometry([...half.map(([r, y]) => [r, -y]), [0.36, 0], ...half.toReversed()].map(v => new THREE.Vector2(...v)), fine(56)).rotateX(Math.PI / 2);
+    const lathe = (pts, s) => new THREE.LatheGeometry(pts.map(([r, d]) => new THREE.Vector2(r, h - d)), fine(40)).rotateX(Math.PI / 2).scale(1, 1, s);
     const rim = merge(both(s => [
       [lathe([[0.226, 0.018], [0.229, 0.006], [0.222, 0.002], [0.214, 0.01], [0.208, 0.035]], s), 0x8c9299], // 바깥 테두리
       [lathe([[0.208, 0.035], [0.2, 0.11], [0.05, 0.125]], s), 0x0a0b0c],
       [lathe([[0.078, 0.05], [0.07, 0.022], [0.045, 0.012], [0.02, 0.012]], s), 0x2a2d31],
       ...Array.from({ length: 10 }, (_, k) => [-1, 1].map(q => { // Y자 살 10쌍
-        const g = new THREE.BoxGeometry(0.15, 0.014, 0.03, 4, 1, 1), p = g.attributes.position;
+        const g = new THREE.BoxGeometry(0.15, 0.014, 0.03, fine(4), 1, 1), p = g.attributes.position;
         for (let i = 0; i < p.count; i++) { const t = p.getX(i) / 0.15 + 0.5; p.setXYZ(i, 0.066 + t * 0.146, p.getY(i) * (1.15 - 0.35 * t) + q * (0.004 + 0.026 * t * t), p.getZ(i) - 0.012 * Math.sin(t * Math.PI)); }
         g.computeVertexNormals();
-        return [g.rotateZ(k * Math.PI / 5).translate(0, 0, s * (h - 0.032)), 0x3a3e44];
+        return [g.rotateZ(k * Math.PI / 5).translate(0, 0, s * (h - 0.032)), hero ? 0x6b7178 : 0x3a3e44];
       })).flat(),
       [new THREE.CylinderGeometry(0.02, 0.03, 0.035, 6).rotateX(s * Math.PI / 2).translate(0, 0, s * (h - 0.002)), 0xc02a20], // 휠너트
-      [new THREE.TorusGeometry(0.034, 0.005, 6, 20).translate(0, 0, s * (h - 0.012)), 0xb8bec4],
+      [new THREE.TorusGeometry(0.034, 0.005, fine(6), fine(20)).translate(0, 0, s * (h - 0.012)), 0xb8bec4],
+      ...(hero ? [ // 휠 테두리 나사, 중심 볼트, 공기 밸브, 너트 구멍
+        ...Array.from({ length: 20 }, (_, n) => [new THREE.CylinderGeometry(0.0038, 0.0038, 0.006, 10).rotateX(Math.PI / 2).translate(Math.cos(n * Math.PI / 10 + 0.157) * 0.211, Math.sin(n * Math.PI / 10 + 0.157) * 0.211, s * (h - 0.014)), 0xe4e8ec]),
+        ...Array.from({ length: 10 }, (_, n) => [new THREE.CylinderGeometry(0.0055, 0.0055, 0.01, 6).rotateX(Math.PI / 2).translate(Math.cos(n * Math.PI / 5 + 0.3) * 0.056, Math.sin(n * Math.PI / 5 + 0.3) * 0.056, s * (h - 0.016)), 0xc8ccd2]),
+        [new THREE.CylinderGeometry(0.0045, 0.0045, 0.03, 10).rotateX(Math.PI / 2).translate(0.19, 0.045, s * (h - 0.03)), 0xd8c070],
+        [new THREE.CylinderGeometry(0.012, 0.012, 0.002, 18).rotateX(Math.PI / 2).translate(0, 0, s * (h + 0.0165)), 0x101113],
+        [new THREE.TorusGeometry(0.2215, 0.0026, 8, 110).translate(0, 0, s * (h - 0.003)), 0xf2f5f8],
+      ] : []),
     ]));
     const disc = merge(both(s => [[new THREE.RingGeometry(0.09, 0.175, 40).rotateY(s > 0 ? 0 : Math.PI).translate(0, 0, s * (h - 0.075))]]));
     const blur = both(s => [new THREE.CircleGeometry(0.224, 36).rotateY(s > 0 ? 0 : Math.PI).translate(0, 0, s * (h + 0.0005))]), spin = merge(blur.map(g => [g]));
@@ -2071,7 +2302,9 @@ const CAR_PARTS = (() => {
     return g;
   };
   return { body, carbon, helmet, frontWingPaint, frontWingCarbon, rearWingPaint, rearWingCarbon, frontWheel: wheel(0.33), rearWheel: wheel(0.43), duct: { 1: duct(1), '-1': duct(-1) }, arch: { 1: arch(1), '-1': arch(-1) }, light, decal: quads(decal), rearDecal: quads(rearDecal) };
-})();
+};
+const CAR_PARTS = buildParts(1), HERO_PARTS = buildParts(2.5);
+detail = 1;
 
 const blobTexture = texture(64, 64, g => {
   const fade = g.createRadialGradient(32, 32, 6, 32, 32, 32);
@@ -2110,7 +2343,9 @@ function weave(material) {
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying vec3 vCar; void main() {').replace('#include <color_fragment>', `#include <color_fragment>
       vec2 cw = vec2(vCar.x + vCar.y * .8, vCar.z + vCar.y * .6) * 170.;
       float tw = step(.5, fract((floor(cw.x) + floor(cw.y)) * .25)), fine = clamp(1.4 - max(fwidth(cw.x), fwidth(cw.y)) * 1.6, 0., 1.);
-      diffuseColor.rgb *= mix(1., .75 + tw * .55, fine);`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor += mix(0., tw * .22 - .11, fine);');
+      diffuseColor.rgb *= mix(1., .75 + tw * .55, fine);`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor += mix(0., tw * .22 - .11, fine);').replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+      // 구멍 속(거의 검정)과 장갑·보호대(짙은 회색)는 천이나 그늘이라 번쩍이지 않음
+      if (vColor.r < .003 || (vColor.r > .007 && vColor.r < .0145)) { material.clearcoat = 0.; material.roughness = 1.; material.specularColor *= .2; }`);
   };
   material.customProgramCacheKey = () => 'weave';
   return material;
@@ -2124,6 +2359,7 @@ const MATERIALS = {
   discCold: new THREE.MeshStandardMaterial({ color: 0x3a3634, metalness: 0.6, roughness: 0.5 }),
   discHot: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff5a14).multiplyScalar(2.4) }),
   carbon: weave(new THREE.MeshPhysicalMaterial({ vertexColors: true, metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.55, side: THREE.DoubleSide })),
+  heroCarbon: weave(new THREE.MeshPhysicalMaterial({ color: 0xb0b4ba, vertexColors: true, metalness: 0.15, roughness: 0.42, clearcoat: 1, clearcoatRoughness: 0.05, side: THREE.DoubleSide })), // 내 차: 유광 코팅한 탄소섬유
   helmet: new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.18 }),
   blob: new THREE.MeshBasicMaterial({ map: blobTexture, transparent: true, depthWrite: false, opacity: 0.8 }),
   lightOn: new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2a1a).multiplyScalar(4) }),
@@ -2131,20 +2367,21 @@ const MATERIALS = {
 };
 // 도색은 차 위의 위치(x, y, z)로 색을 정해 경계가 또렷함
 // 바탕 도색(coat), 옆면 로고(marks: 위 절반은 오른쪽, 아래 절반은 왼쪽), 윗면 로고(tops)
-const liveries = TEAMS.map(team => ({
-  coat: texture(1536, 384, (g, w, h) => { g.translate(w / 2, h); g.scale(w / 5.4, -h / 1.2); team.paint(g); }),
-  marks: texture(2048, 910, (g, w, h) => {
+const makeLivery = (team, scale = 1) => ({
+  coat: texture(1536 * scale, 384 * scale, (g, w, h) => { g.translate(w / 2, h); g.scale(w / 5.4, -h / 1.2); team.paint(g); }),
+  marks: texture(2048 * scale, 910 * scale, (g, w, h) => {
     const k = w / 5.4;
     for (const side of [0, 1]) for (const [name, x, y, size, color] of team.side) drawLogo(g, name, ((side ? -x : x) + 2.7) * k, (1.2 - y + side * 1.2) * k, size * k, color, 0.92 * k);
   }),
-  tops: texture(512, 1536, (g, w, h) => { const k = w / 1.8; for (const [name, x, z, size, color] of team.top) drawLogo(g, name, (z + 0.9) * k, (2.7 - x) * k, size * k, color, 0.36 * k); }),
-}));
+  tops: texture(512 * scale, 1536 * scale, (g, w, h) => { const k = w / 1.8; for (const [name, x, z, size, color] of team.top) drawLogo(g, name, (z + 0.9) * k, (2.7 - x) * k, size * k, color, 0.36 * k); }),
+});
+const liveries = TEAMS.map(team => makeLivery(team));
 const stripePaints = TEAMS.map(team => new THREE.MeshStandardMaterial({ color: team.rim, roughness: 0.5 }));
-const makePaint = isWing => (team, id) => {
+const makePaint = isWing => (team, id, _, livery = liveries[id]) => {
   const m = new THREE.MeshPhysicalMaterial({ metalness: isWing ? 0 : 0.25, roughness: isWing ? 0.55 : team.gloss + 0.16, clearcoat: isWing ? 0.4 : 1, envMapIntensity: isWing ? 0.7 : 1.15, clearcoatRoughness: team.gloss * 0.4, side: THREE.DoubleSide });
   m.onBeforeCompile = shader => {
     shader.uniforms.c4 = { value: new THREE.Color(team.colors[3]) };
-    for (const key of ['coat', 'marks', 'tops']) shader.uniforms[key + 'Map'] = { value: liveries[id][key] };
+    for (const key of ['coat', 'marks', 'tops']) shader.uniforms[key + 'Map'] = { value: livery[key] };
     shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vCar, vOut; void main() { vCar = position; vOut = normal;');
     shader.fragmentShader = shader.fragmentShader.replace('void main() {', `varying vec3 vCar, vOut; uniform sampler2D coatMap, marksMap, topsMap; uniform vec3 c4;
       float edge(float v) { return clamp(v / max(fwidth(v), 1e-5) + .5, 0., 1.); }
@@ -2162,12 +2399,24 @@ ${isWing ? 'vec3 coat = c4;' : `
       float gap = min(min(cutAt.x, cutAt.y), min(cutAt.z, cutAt.w)), px = fwidth(p.x) + fwidth(p.y);
       coat *= 1. - .75 * (1. - smoothstep(.002, .002 + px, gap)) * clamp(.006 / px, 0., 1.);
       vec2 bolt = vec2(p.x - 1.93 + .025, mod(p.y, .08) - .04); coat *= 1. - .5 * (1. - smoothstep(.004, .004 + px, length(bolt))) * clamp(.008 / px, 0., 1.);`}
-      diffuseColor.rgb = coat;`);
+      diffuseColor.rgb = coat;`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      // 도료 속 금속 가루: 투명 코팅 아래에서 반짝임
+      vec3 flake = floor(vCar * 800.); float spark = fract(sin(dot(flake, vec3(12.99, 78.23, 37.72))) * 43758.5453), seen = clamp(1.3 - fwidth(vCar.x + vCar.y + vCar.z) * 520., 0., 1.);
+      normal = normalize(normal + seen * .09 * (vec3(spark, fract(spark * 57.), fract(spark * 91.)) - .5));`);
   };
   m.customProgramCacheKey = () => 'paint' + isWing;
   return m;
 };
-const paints = TEAMS.map(makePaint(false)), wingPaints = TEAMS.map(makePaint(true));
+const paints = TEAMS.map((team, id) => makePaint(false)(team, id)), wingPaints = TEAMS.map((team, id) => makePaint(true)(team, id));
+let heroPaint, heroLivery;
+function makeHeroPaint(id) { // 내 차 전용: 두 배 선명한 도색과 더 매끈한 코팅
+  heroPaint?.dispose();
+  if (heroLivery) Object.values(heroLivery).forEach(t => t.dispose());
+  heroLivery = makeLivery(TEAMS[id], 2);
+  heroPaint = makePaint(false)(TEAMS[id], id, null, heroLivery);
+  heroPaint.clearcoatRoughness *= 0.3;
+  return heroPaint;
+}
 
 // 정비팀: 바퀴마다 휠건을 든 사람과 타이어를 든 사람, 앞뒤로 잭을 든 사람
 const CREW = (() => {
@@ -2188,7 +2437,8 @@ const CREW = (() => {
 })();
 const crewSuits = TEAMS.map(team => new THREE.MeshStandardMaterial({ color: team.dot, vertexColors: true, roughness: 0.8 }));
 
-function buildCar() {
+function buildCar(_, i) {
+  const parts = i === 19 ? HERO_PARTS : CAR_PARTS, carbon = i === 19 ? MATERIALS.heroCarbon : MATERIALS.carbon;
   const car = new THREE.Group(), painted = [];
   const part = (geo, mat, parent = car, shadow = true) => {
     const m = new THREE.Mesh(geo, mat);
@@ -2202,34 +2452,34 @@ function buildCar() {
   blob.renderOrder = -1;
   const frontWing = new THREE.Group(), rearWing = new THREE.Group();
   car.add(frontWing, rearWing);
-  paint(CAR_PARTS.body, car);
+  paint(parts.body, car);
   const fine = [];
-  part(CAR_PARTS.carbon, MATERIALS.carbon);
-  const helmet = part(CAR_PARTS.helmet, MATERIALS.helmet, car, false);
-  paint(CAR_PARTS.frontWingPaint, frontWing, wingPaints);
-  part(CAR_PARTS.frontWingCarbon, MATERIALS.carbon, frontWing, false);
-  paint(CAR_PARTS.rearWingPaint, rearWing, wingPaints);
-  part(CAR_PARTS.rearWingCarbon, MATERIALS.carbon, rearWing, false);
+  part(parts.carbon, carbon);
+  const helmet = part(parts.helmet, MATERIALS.helmet, car, i === 19);
+  paint(parts.frontWingPaint, frontWing, wingPaints);
+  part(parts.frontWingCarbon, carbon, frontWing, false);
+  paint(parts.rearWingPaint, rearWing, wingPaints);
+  part(parts.rearWingCarbon, carbon, rearWing, false);
   const text = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
-  part(CAR_PARTS.decal, text, car, false);
-  part(CAR_PARTS.rearDecal, text, rearWing, false);
-  const light = part(CAR_PARTS.light, MATERIALS.lightOff, car, false);
+  part(parts.decal, text, car, false);
+  part(parts.rearDecal, text, rearWing, false);
+  const light = part(parts.light, MATERIALS.lightOff, car, false);
   const wheels = [], front = [], discs = [], spins = [], stripes = [];
   for (const [x, z] of [[1.6, 0.8], [1.6, -0.8], [-1.7, 0.77], [-1.7, -0.77]]) {
     const hub = new THREE.Group();
     hub.position.set(x, 0.36, z);
     car.add(hub);
-    const kit = x > 0 ? CAR_PARTS.frontWheel : CAR_PARTS.rearWheel, side = Math.sign(z), roll = new THREE.Group(), inner = -side * (x > 0 ? 0.13 : 0.18);
+    const kit = x > 0 ? parts.frontWheel : parts.rearWheel, side = Math.sign(z), roll = new THREE.Group(), inner = -side * (x > 0 ? 0.13 : 0.18);
     hub.add(roll);
     part(kit.tyre, MATERIALS.tyre, roll); part(kit.rim, MATERIALS.rim, roll, false);
     discs.push(part(kit.disc, MATERIALS.discCold, hub, false));
     spins.push(part(kit.spin, MATERIALS.spin, hub, false));
     stripes.push(part(kit.stripe, MATERIALS.discCold, roll, false));
     wheels.push(roll);
-    const box = part(CAR_PARTS.duct[side], MATERIALS.carbon, hub, false);
+    const box = part(parts.duct[side], carbon, hub, false);
     box.position.z = inner;
     fine.push(box);
-    if (x > 0) { front.push(hub); fine.push(part(CAR_PARTS.arch[side], MATERIALS.carbon, hub, false)); }
+    if (x > 0) { front.push(hub); fine.push(part(parts.arch[side], carbon, hub, false)); }
   }
   const crew = [-1, 1].map(side => { const m = part(side < 0 ? CREW.left : CREW.right, MATERIALS.blob, car, false); m.visible = false; return m; });
   scene.add(car);
@@ -2415,6 +2665,7 @@ const garage = (() => {
     return { m, face, sway: kneel ? 0.05 : 0.14, pace: 0.7 + i * 0.13 };
   });
 
+  const shot = new THREE.WebGLCubeRenderTarget(1024, { type: THREE.HalfFloatType }), eye = new THREE.CubeCamera(0.1, 100, shot);
   let reflections;
   return {
     room,
@@ -2447,14 +2698,14 @@ const garage = (() => {
       });
       wall.needsUpdate = true;
       // 차에 비치는 차고. 차는 빼고 방만 찍음
-      const at = place.position.clone(), car = carViews[19].car, shown = car.visible;
-      place.position.set(0, -1, 0);
+      const car = carViews[19].car, shown = car.visible;
       car.visible = mirror.visible = false;
       led.color.copy(LED).multiplyScalar(6); // 차체에 벌집 조명이 또렷하게 비치게
+      eye.position.copy(place.position).y = 1;
+      eye.update(renderer, room);
       reflections?.dispose();
-      reflections = pmrem.fromScene(room, 0.02, 0.1, 100);
+      reflections = pmrem.fromCubemap(shot.texture);
       room.environment = reflections.texture;
-      place.position.copy(at);
       led.color.copy(LED);
       mirror.visible = true;
       car.visible = shown;
@@ -2486,7 +2737,8 @@ function applyTeams() {
     const id = teamOf(i), team = TEAMS[id];
     if (view.team === id) return;
     view.team = id;
-    view.painted.forEach(([m, set]) => { m.material = set[id]; });
+    const hero = i === 19 && makeHeroPaint(id);
+    view.painted.forEach(([m, set]) => { m.material = hero && set === paints ? hero : set[id]; });
     view.crew.forEach(m => { m.material = crewSuits[id]; });
     view.text.map?.dispose();
     view.stripes.forEach(o => { o.material = stripePaints[TEAMS.indexOf(team)]; }); // 휠 테두리의 팀 색 띠
@@ -2509,7 +2761,7 @@ function drawCars(dt) {
   race.cars.forEach((c, i) => {
     const { car, fine, wheels, front, discs, spins, stripes, frontWing, rearWing, light } = carViews[i], hot = c.brake && c.v > 25;
     car.visible = c.isPlayer || c.outTime < Sim.OUT_CLEAR;
-    const gap = Math.hypot(c.x - camera.position.x, c.z - camera.position.z), close = gap < 45, shaded = gap < 75;
+    const gap = race.watch ? 0 : Math.hypot(c.x - camera.position.x, c.z - camera.position.z), close = gap < 45, shaded = gap < 75;
     [...fine, ...discs].forEach(o => { o.visible = close; }); // 먼 차는 작은 부품과 그림자를 생략해 가볍게
     if (carViews[i].shaded !== shaded) { carViews[i].shaded = shaded; car.traverse(o => { if (o.isMesh) o.castShadow = shaded && o.userData.casts; }); }
     frontWing.visible = c.health > 60; // 손상이 쌓이면 앞날개, 뒷날개 순으로 떨어져 나감
@@ -2607,9 +2859,11 @@ const VIEWS = [
   { name: '운전석', eye: [0.1, 0.89], look: [14, 0.75], fov: 76, near: 0.1 },
   { name: '노즈', eye: [1.5, 0.82], look: [14, 0.65], fov: 72, near: 0.2 },
   { name: '헬리콥터', back: 17, up: 24, look: [9, 0], fov: 50 },
+  { name: '중계', watch: true, fov: 46 }, // 코너마다 서 있는 카메라. 여기부터는 AI 관람에서만
+  { name: '코너 상공', watch: true, fov: 50 },
 ];
 let viewIndex = 0;
-function nextView() { pickView((viewIndex + 1) % VIEWS.length); }
+function nextView() { const i = (viewIndex + 1) % VIEWS.length; pickView(VIEWS[i].watch && !watch ? 0 : i); }
 function pickView(i) {
   viewIndex = i;
   camera.fov = VIEWS[viewIndex].fov;
@@ -2652,9 +2906,9 @@ function moveTour(dt) {
 const focusOf = () => touring() ? tour.focus : race.player; // 그림자와 비를 그릴 중심
 const orbit = { turn: 0.75, tilt: 0.2, held: false }; // 메뉴에서 차를 보는 각도
 function moveCamera(dt) {
-  const view = VIEWS[inMenu && !previewing() || race.player.pit?.stopped && VIEWS[viewIndex].eye ? 0 : viewIndex]; // 타이어 교체 중에는 바퀴가 보이는 바깥 시점으로
+  let view = VIEWS[inMenu && !previewing() || race.player.pit?.stopped && VIEWS[viewIndex].eye ? 0 : viewIndex]; // 타이어 교체 중에는 바퀴가 보이는 바깥 시점으로
   camera.near = view.near ?? 1;
-  if (world.userData.roof) world.userData.roof.visible = view.name !== '헬리콥터';
+  if (world.userData.roof) world.userData.roof.visible = !/헬리콥터|상공/.test(view.name);
   carViews[19].helmet.visible = view.name !== '운전석';
   const p = race.player, fast = clamp(Math.abs(p.v) / 89, 0, 1);
   if (inMenu && step && !intro) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * (touring() ? 0.2 : view.eye ? 0.2 : 0.33), innerWidth, innerHeight); // 아래쪽 메뉴에 가리지 않게 화면을 위로
@@ -2684,6 +2938,10 @@ function moveCamera(dt) {
     camera.updateProjectionMatrix();
     return;
   }
+  if (view.watch) {
+    if (moveWatchCamera(view, p)) return;
+    view = VIEWS.find(v => v.name === '헬리콥터'); // 코너 사이 직선에서는 차를 따라감
+  }
   camHeading += Sim.wrapAngle(p.h - camHeading) * (1 - Math.exp(-7 * dt));
   pitView += ((p.pit?.stopped ? 1 : 0) - pitView) * (1 - Math.exp(-5 * dt));
   if (view.eye) {
@@ -2701,6 +2959,105 @@ function moveCamera(dt) {
   camera.fov += (view.fov + fast * 20 - camera.fov) * (1 - Math.exp(-4 * dt));
   camera.updateProjectionMatrix();
 }
+
+// --- AI 주행 관람 ---
+const lineMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+let lineShown, lineMeshes = [], posts = [], topAt; // posts: 중계 카메라 자리, topAt: 가장 빠른 지점
+function layLine() { // 주행 라인을 도로에 그림: 초록 가속, 빨강 제동, 노랑 코너 한계 속도
+  lineMeshes.forEach(m => { m.visible = race.watch; });
+  if (!race.watch) return;
+  const line = Sim.racingLine(), { N, at, step } = track;
+  if (lineShown === line) return;
+  lineShown = line;
+  lineMeshes.forEach(m => { scene.remove(m); m.geometry.dispose(); });
+  const colors = [0x27e070, 0xff2418, 0xffc61e].map(hex => new THREE.Color(hex));
+  lineMeshes = [false, true].map(raised => {
+    const pos = [], col = [];
+    for (let i = 0; i < N; i++) {
+      const j = at(i + 1), gain = line.v[at(i + 3)] - line.v[at(i - 3)], c = colors[gain < -0.6 ? 1 : gain > 0.25 || line.v[i] > 80 ? 0 : 2];
+      if (raised !== (track.rise[i] > 0 || track.rise[j] > 0)) continue;
+      const pt = (k, d) => [line.x[k] - Math.sin(line.h[k]) * d, track.rise[k] + 0.01, line.z[k] + Math.cos(line.h[k]) * d];
+      pos.push(...pt(i, -0.3), ...pt(i, 0.3), ...pt(j, -0.3), ...pt(i, 0.3), ...pt(j, 0.3), ...pt(j, -0.3));
+      for (let n = 0; n < 6; n++) col.push(c.r, c.g, c.b);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    const mesh = new THREE.Mesh(geo, lineMaterial);
+    mesh.renderOrder = raised ? 499 : -2.5; // 차 그림자보다 먼저 그림
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  topAt = line.v.indexOf(Math.max(...line.v));
+  // 코너마다 바깥쪽에 한 대, 사이가 멀면 중간에도 한 대. 벽이 가까운 시가지는 길 가장자리 위에
+  const far = track.barrier < 50 ? track.halfWidth : track.halfWidth + 14;
+  const stops = line.corners.map(c => ({ s: c.apex * step, d: -c.side * far }));
+  posts = stops.flatMap((a, n) => {
+    const b = stops[n + 1] ?? { s: stops[0].s + track.length }, count = Math.floor((b.s - a.s) / 380);
+    return [a, ...Array.from({ length: count }, (_, k) => ({ s: a.s + (b.s - a.s) * (k + 1) / (count + 1), d: a.d }))];
+  });
+}
+const ahead = (from, to) => ((to - from) % track.length + track.length) % track.length;
+let picked = null; // 버튼으로 고른 코너. 그 코너를 지날 때까지 기억
+function cornerNow(p) { // 지금 도는 코너, 아니면 다음 코너
+  const { corners } = Sim.racingLine(), left = c => ahead(p.s, c.exit * track.step + 5);
+  if (!corners.includes(picked) || left(picked) > track.length - 300) picked = null;
+  return picked ?? corners.reduce((a, b) => left(b) < left(a) ? b : a);
+}
+function watchJump(n) { // 0 이전 코너, 1 다음 코너, 2 최고 속도 구간, 3 가장 빠른 코너, 4 가장 느린 코너
+  const { corners, v } = Sim.racingLine(), now = corners.indexOf(cornerNow(race.player)), sorted = [...corners].sort((a, b) => v[a.apex] - v[b.apex]);
+  const c = [corners.at(now - 1), corners[(now + 1) % corners.length], null, sorted.at(-1), sorted[0]][n];
+  Sim.jump(race, (c ? c.entry * track.step : topAt * track.step) - 130);
+  picked = c;
+  camHeading = race.player.h;
+}
+function moveWatchCamera(view, p) { // 카메라를 놓았으면 true
+  camera.near = 1;
+  if (view.name === '중계') {
+    const s = p.s + p.v * 0.8, apart = a => Math.min(ahead(s, a.s), ahead(a.s, s)), post = posts.reduce((a, b) => apart(b) < apart(a) ? b : a), { x, z } = spotAt(post.s, post.d);
+    camera.position.set(x, Math.max(land.heightAt(x, z), 0) + Sim.rise(post).y + 4.5, z);
+    camera.lookAt(p.x, carViews[19].car.position.y + 0.6, p.z);
+    camera.fov = clamp(Math.atan(7 / Math.hypot(x - p.x, z - p.z)) * 115, 8, 48); // 멀면 당겨 찍음
+  } else {
+    const line = Sim.racingLine(), c = cornerNow(p), to = ahead(p.s, c.apex * track.step);
+    if (to > 260 && to < track.length - 200) return false; // 직선에서는 차를 따라감
+    const [a, b, d] = [-45, 0, 45].map(k => track.at(c.apex + k)), x = (line.x[a] + line.x[b] + line.x[d]) / 3, z = (line.z[a] + line.z[b] + line.z[d]) / 3, h = line.h[a];
+    camera.position.set(x - Math.cos(h) * 35, 92, z - Math.sin(h) * 35);
+    camera.lookAt(x, 0, z);
+    camera.fov = view.fov;
+  }
+  camera.updateProjectionMatrix();
+  return true;
+}
+const kmh = v => Math.round(v * 3.6);
+function cornerTip(c, line) { // 코너를 어떻게 들어가고 나오는지 설명
+  const { at, step } = track, side = d => Math.abs(d) < 2.5 ? '가운데' : d * c.side < 0 ? '바깥쪽' : '안쪽', drop = line.v[at(c.entry)] - line.v[c.apex], gear = 1 + Sim.GEAR_TOP.filter(top => top * (drop < 2 ? 0.95 : 0.78) < line.v[c.apex]).length;
+  const out = line.v[at(c.exit)] > line.v[c.apex] ? '나가며 가속합니다' : '나가며 바로 다음 코너에 맞춰 줄입니다';
+  return `${side(line.d[at(c.entry)])}에서 ${drop < 2 ? '속도를 줄이지 않고 들어가' : `정점 ${Math.round((c.apex - c.entry) * step)}m 전부터 ${kmh(drop)}km/h 줄여`} ${Math.min(gear, 8)}단으로 ${side(line.d[c.clip])}을 지나고, ${side(line.d[at(c.exit)])}으로 ${out}.`.replace('가운데을', '가운데를').replace('가운데으로', '가운데로');
+}
+let pull = 0;
+function drawWatch(p) {
+  $('watch').hidden = !race.watch;
+  if (!race.watch) return;
+  const line = Sim.racingLine(), { at, step } = track, c = cornerNow(p), v = line.corners.map(k => line.v[k.apex]), fast = v.indexOf(Math.max(...v)), to = ahead(p.s, c.entry * step);
+  const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
+  pull += (Math.abs(p.steer * p.maxYaw * p.v) / 9.81 - pull) * 0.15;
+  const facts = $('watchFacts').querySelectorAll('b');
+  put(facts[0], `${kmh(line.v[topAt])} km/h`);
+  put(facts[1], `${fast + 1}번 ${kmh(v[fast])} km/h`);
+  put(facts[2], `${pull.toFixed(1)} G`);
+  const waiting = to < track.length / 2 && to > 0; // 아직 제동 지점 전
+  put($('watchCorner').querySelector('h2'), `${c.number}번 코너 (${c.side > 0 ? '오른쪽' : '왼쪽'})${waiting ? `까지 ${Math.ceil(to / 10) * 10}m` : ''}`);
+  const past = ahead(c.apex * step, p.s), phase = waiting ? -1 : past < track.length / 2 && past > 12 ? 2 : ahead(p.s, c.apex * step) < 25 || past <= 12 ? 1 : 0;
+  $('watchCorner').querySelectorAll('li').forEach((el, i) => { el.className = i === phase ? 'on' : ''; put(el.lastChild, `${kmh(line.v[at([c.entry, c.apex, c.exit][i])])}`); });
+  put($('watchCorner').querySelector('p'), cornerTip(c, line));
+  const bars = $('watchPedals').querySelectorAll('u');
+  bars[0].style.transform = `scaleX(${+p.throttle})`;
+  bars[1].style.transform = `scaleX(${+p.brake})`;
+  bars[2].style.transform = `translateX(${clamp(p.steer, -1, 1) * 120}px)`;
+}
+[...$('watchJumps').children].forEach((el, i) => el.addEventListener('click', () => { el.blur(); watchJump(i); }));
 
 // --- 입력 (e.code를 써서 한글 입력 상태에서도 작동) ---
 const keys = {};
@@ -2720,15 +3077,21 @@ addEventListener('keydown', e => {
       e.preventDefault();
       if (step === 0) pickTeam(playerTeam + move);
       if (step === 1) restart((mapIndex + move + Sim.tracks.length) % Sim.tracks.length);
-      if (step === 2) pickLevel(clamp(levelIndex + move, 0, Sim.LEVELS.length - 1));
+      if (step === 2 && !watch) pickLevel(clamp(levelIndex + move, 0, Sim.LEVELS.length - 1));
     }
     if (e.repeat) return;
-    if (step === 2) ({ KeyL: toggleTime, KeyW: toggleWeather, KeyT: toggleTyre, KeyM: toggleShift, KeyV: () => { nextView(); drawMenu(); } })[e.code]?.();
+    if (step === 2) ({ KeyD: toggleWatch, KeyL: toggleTime, KeyW: toggleWeather, ...(!watch && { KeyT: toggleTyre, KeyM: toggleShift }), KeyV: () => { nextView(); drawMenu(); } })[e.code]?.();
     if (e.code === 'Escape' && step) goStep(step - 1);
     if (e.code === 'KeyN') toggleSound();
     // 버튼에 포커스가 있으면 Enter는 그 버튼이 처리
     if (/Enter$/.test(e.code) && document.activeElement === document.body) { e.preventDefault(); nextStep(); }
     return;
+  }
+  if (race.watch) {
+    const at = ['ArrowLeft', 'ArrowRight', 'Digit1', 'Digit2', 'Digit3'].indexOf(e.code);
+    if (e.code.startsWith('Arrow')) e.preventDefault();
+    if (at >= 0 && !e.repeat) watchJump(at);
+    if (at >= 0 || e.code === 'KeyM') return;
   }
   if (e.code.startsWith('Arrow')) {
     e.preventDefault();
@@ -2741,7 +3104,7 @@ addEventListener('keydown', e => {
   const p = race.player;
   if (e.code === 'KeyR') restart();
   if (e.code === 'KeyN') toggleSound();
-  if (e.code === 'KeyV') nextView();
+  if (e.code === 'KeyV') { nextView(); drawMenu(); }
   if (e.code === 'Escape') openMenu();
   if (e.code === 'KeyM' && p.finish === null) toggleShift();
   if (!p.auto && race.started) {
@@ -3167,7 +3530,7 @@ function updateTalk() {
     hush();
     talk = { race, now: null, corners: findCorners(track), corner: null, cornerAt: 0, health: 100, damageAt: 0, ahead: null, place: 0, placeAt: 0, positionAt: 0, passer: null, intro: false, go: false, lap: 0, over: false, outro: '', used: new Set(), idleAt: t, quietAt: t, grassAt: -Infinity, grassFrom: null, pit: null, pitDone: false, order: 0, rival: null };
   }
-  if (!inMenu) callRace(p, t);
+  if (!inMenu && !race.watch) callRace(p, t);
   const m = talk.now;
   if (m && m.end === Infinity && t >= m.speakAt) speak(m);
   if (m && t >= m.end) {
@@ -3317,18 +3680,19 @@ const safe = text => text.replace(/[&<>"]/g, ch => `&#${ch.charCodeAt()};`); // 
 let boardRows = '';
 function drawHud() {
   const p = race.player, last = p.laps[p.laps.length - 1];
-  const bestLap = bestLaps[mapIndex] = Math.min(bestLaps[mapIndex], ...p.laps);
+  const bestLap = race.watch ? Math.min(...p.laps) : bestLaps[mapIndex] = Math.min(bestLaps[mapIndex], ...p.laps);
+  drawWatch(p);
   $('pos').textContent = race.order.indexOf(p) + 1;
   $('lap').textContent = Math.min(Sim.LAPS, p.laps.length + 1);
-  $('lapTime').textContent = fmt(p.finish === null ? race.time - p.lapStart : last);
-  $('times').textContent = `직전 랩 ${last ? fmt(last) : '-'} / 최고 랩 ${bestLap < Infinity ? fmt(bestLap) : '-'}`;
+  $('lapTime').textContent = race.watch && p.passed < 1 ? '준비 랩' : fmt(p.finish === null ? race.time - p.lapStart : last);
+  $('times').textContent = `직전 랩 ${last ? fmt(last) : '-'} / ${race.watch ? 'AI ' : ''}최고 랩 ${bestLap < Infinity ? fmt(bestLap) : '-'}${race.watch && bestLaps[mapIndex] < Infinity ? ` / 내 최고 랩 ${fmt(bestLaps[mapIndex])}` : ''}`;
   $('speed').textContent = Math.round(Math.abs(p.v) * 3.6);
   $('gear').textContent = p.v < -0.3 ? 'R' : p.gear;
   const r = p.rpm / Sim.MAX_RPM;
   $('rpmFill').style.transform = `scaleX(${r})`;
   $('rpmFill').style.background = r > 0.93 ? '#ff2b1c' : r > 0.8 ? '#ffd23c' : '#3ecf72';
   $('rpm').textContent = `${Math.round(p.rpm / 100) * 100} RPM`;
-  $('mode').textContent = `${p.auto ? '자동' : '수동'} 변속 · ${p.tyre === 'rain' ? '레인' : '드라이'} 타이어${race.rain && p.tyre !== 'rain' ? ' (미끄러움!)' : ''}`;
+  $('mode').textContent = `${race.watch ? 'AI' : p.auto ? '자동' : '수동'} 변속 · ${p.tyre === 'rain' ? '레인' : '드라이'} 타이어${race.rain && p.tyre !== 'rain' ? ' (미끄러움!)' : ''}`;
 
   const reverse = p.v > 5 && Math.abs(p.d) < 12 && Math.cos(p.h - track.heading[track.at(Math.round(p.s / track.step))]) < -0.3;
   const warn = p.finish !== null || p.health <= 0 ? '' : p.missed ? '코스를 건너뛰었습니다. 지도의 빨간 지점으로 돌아가세요' : reverse ? '역주행 중입니다' : '';
@@ -3366,15 +3730,19 @@ function drawHud() {
 }
 
 // --- 실행 ---
-let race, mapIndex, autoShift = true, levelIndex = 2, startTyre = 'dry'; // 변속 모드와 난이도는 재시작해도 유지
+let race, mapIndex, autoShift = true, levelIndex = 2, startTyre = 'dry', watch = false; // 변속 모드와 난이도는 재시작해도 유지. watch: AI 주행 관람
 function restart(map = mapIndex, reload = false) { // reload: 시간이나 날씨가 바뀌어 배경을 다시 꾸밈
-  race = Sim.createRace(autoShift, map, levelIndex, rain, startTyre);
+  picked = null;
+  const show = watch && step >= 2; // 차고와 서킷 고르기에서는 평소처럼 보여 줌
+  race = Sim.createRace(autoShift || show, map, levelIndex, rain, show ? undefined : startTyre, show);
   if (map !== mapIndex || reload) {
     mapIndex = map;
     track = Sim.tracks[map];
     showWorld(map);
     fitMap();
   }
+  layLine();
+  document.body.classList.toggle('watch', show);
   assignSeats();
   steer = 0;
   pitView = 0;
@@ -3412,8 +3780,9 @@ Sim.LEVELS.forEach((level, i) => {
 VIEWS.forEach((view, i) => {
   const button = document.createElement('button');
   button.textContent = view.name;
-  button.addEventListener('click', () => { button.blur(); pickView(i); drawMenu(); });
   $('views').append(button);
+  $('watchViews').append(button.cloneNode(true));
+  for (const id of ['views', 'watchViews']) $(id).lastChild.addEventListener('click', e => { e.currentTarget.blur(); pickView(i); drawMenu(); });
 });
 function pickLevel(i) { levelIndex = i; restart(); }
 function pickTeam(i) { playerTeam = (i + TEAMS.length) % TEAMS.length; applyTeams(); assignSeats(); drawMenu(); }
@@ -3422,31 +3791,38 @@ function drawMenu() {
   garage.show(inMenu && step === 0);
   $('menu').classList.toggle('still', step > 0);
   $('spot').hidden = step !== 1;
-  const picked = [TEAMS[playerTeam].name + (myName && `, ${myName}`), Sim.tracks[mapIndex].name, `${night || THEMES[mapIndex].flood ? '밤' : '낮'}, ${rain ? '비' : '맑음'}, 난이도 ${Sim.LEVELS[levelIndex].name}`];
+  const picked = [TEAMS[playerTeam].name + (myName && `, ${myName}`), Sim.tracks[mapIndex].name, `${night || THEMES[mapIndex].flood ? '밤' : '낮'}, ${rain ? '비' : '맑음'}, ${watch ? 'AI 주행 관람' : `난이도 ${Sim.LEVELS[levelIndex].name}`}`];
   [...$('stepTabs').children].forEach((el, i) => { el.classList.toggle('on', i === step); el.querySelector('small').textContent = picked[i]; });
   $('back').hidden = !step;
-  $('next').textContent = ['다음: 서킷 고르기', '다음: 경기 설정', '레이스 시작'][step];
-  $('menuBar').querySelector('p').textContent = ['방향키로 팀 고르기, Enter로 다음', '방향키로 서킷 고르기, 배경을 누르면 다음 장면, Enter로 다음', 'L 시간, W 날씨, T 타이어, M 변속, V 시야, 방향키 난이도, Enter로 시작'][step];
+  $('next').textContent = ['다음: 서킷 고르기', '다음: 경기 설정', watch ? '관람 시작' : '레이스 시작'][step];
+  $('menuBar').querySelector('p').textContent = ['방향키로 팀 고르기, Enter로 다음', '방향키로 서킷 고르기, 배경을 누르면 다음 장면, Enter로 다음', watch ? 'D 운전, L 시간, W 날씨, V 시야, Enter로 시작' : 'D 운전, L 시간, W 날씨, T 타이어, M 변속, V 시야, 방향키 난이도, Enter로 시작'][step];
   [...$('teams').children].forEach((el, i) => el.classList.toggle('on', i === playerTeam));
   [...$('cards').children].forEach((el, i) => {
     el.classList.toggle('on', i === mapIndex);
     el.querySelector('small').textContent = `${(Sim.tracks[i].length / 1000).toFixed(2)} km, 최고 랩 ${bestLaps[i] < Infinity ? fmt(bestLaps[i]) : '-'}`;
   });
   [...$('levels').querySelectorAll('button')].forEach((el, i) => el.classList.toggle('on', i === levelIndex));
-  [...$('views').children].forEach((el, i) => el.classList.toggle('on', i === viewIndex));
+  for (const id of ['views', 'watchViews']) [...$(id).children].forEach((el, i) => { el.classList.toggle('on', i === viewIndex); el.hidden = !watch && VIEWS[i].watch; });
   const fixed = !!THEMES[mapIndex].flood, wrong = rain !== (startTyre === 'rain'); // 바레인은 항상 야간 경기
   for (const [id, second, note] of [
+    ['menuDrive', watch, watch ? 'AI가 최고 기록에 도전' : '19대와 레이스'],
     ['menuTime', night || fixed, fixed ? '이 서킷은 야간 경기만' : night ? '조명 아래 야간 경기' : '밝은 낮 경기'],
     ['menuWeather', rain, rain ? '미끄럽고 느려짐' : '마른 노면'],
-    ['menuTyre', startTyre === 'rain', wrong ? rain ? '코너에서 크게 미끄러질 수 있음' : '드라이 타이어를 추천' : '날씨에 맞음'],
-    ['menuMode', !autoShift, autoShift ? '기어가 알아서 바뀜' : 'A, S 키로 직접 바꿈'],
+    ['menuTyre', watch ? rain : startTyre === 'rain', watch ? 'AI가 날씨에 맞게 고름' : wrong ? rain ? '코너에서 크게 미끄러질 수 있음' : '드라이 타이어를 추천' : '날씨에 맞음'],
+    ['menuMode', !autoShift && !watch, watch ? 'AI가 알아서 바꿈' : autoShift ? '기어가 알아서 바뀜' : 'A, S 키로 직접 바꿈'],
   ]) {
     $(id).querySelector('small').textContent = note;
     $(id).querySelectorAll('button').forEach((el, i) => { el.classList.toggle('on', i === +second); el.setAttribute('aria-pressed', i === +second); });
   }
   $('menuTime').querySelector('button').disabled = fixed;
-  $('menuTyre').querySelector('small').classList.toggle('bad', wrong);
+  for (const el of document.querySelectorAll('#menuTyre button, #menuMode button, #levels button')) el.disabled = watch;
+  $('menuTyre').querySelector('small').classList.toggle('bad', wrong && !watch);
   $('menuSound').textContent = muted ? '소리 꺼짐' : '소리 켜짐';
+}
+function toggleWatch() {
+  watch = !watch;
+  if (watch || VIEWS[viewIndex].watch) pickView(0);
+  restart();
 }
 function toggleTime() { if (THEMES[mapIndex].flood) return; night = !night; restart(mapIndex, true); }
 function toggleWeather() { rain = !rain; startTyre = rain ? 'rain' : 'dry'; restart(mapIndex, true); }
@@ -3491,11 +3867,11 @@ function moveIntro(dt) {
   if (part === 1) showSpot(1);
   if (audio && part) burst(part === 3 ? 60 : 110, 1.1, 0.2);
   const t = Sim.tracks[mapIndex], dark = night || THEMES[mapIndex].flood;
-  const chips = [['시간', dark ? '밤' : '낮'], ['날씨', rain ? '비' : '맑음'], ['타이어', startTyre === 'rain' ? '레인' : '드라이'], ['난이도', Sim.LEVELS[levelIndex].name], ['변속', autoShift ? '자동' : '수동'], ['시야', VIEWS[viewIndex].name]];
+  const chips = [['시간', dark ? '밤' : '낮'], ['날씨', rain ? '비' : '맑음'], ['타이어', (watch ? rain : startTyre === 'rain') ? '레인' : '드라이'], ...(watch ? [['운전', 'AI 주행 관람']] : [['난이도', Sim.LEVELS[levelIndex].name], ['변속', autoShift ? '자동' : '수동']]), ['시야', VIEWS[viewIndex].name]];
   $('intro').classList.toggle('ready', part === 3);
   $('introCard').innerHTML = [
-    `<svg viewBox="0 0 36 24">${EMBLEMS[playerTeam]}</svg><div><small>${TEAMS[playerTeam].name}</small><b>${safe(myName || '나')}</b><p>20번째 자리에서 출발</p></div>`,
-    `${$('cards').children[mapIndex].querySelector('svg').outerHTML.replace('<svg', '<svg class="road"')}<div><small>서킷</small><b>${t.name}</b><p>${(t.length / 1000).toFixed(2)} km, ${Sim.LAPS}랩</p></div>`,
+    `<svg viewBox="0 0 36 24">${EMBLEMS[playerTeam]}</svg><div><small>${TEAMS[playerTeam].name}</small><b>${safe(myName || '나')}</b><p>${watch ? 'AI가 대신 몰고 최고 기록에 도전' : '20번째 자리에서 출발'}</p></div>`,
+    `${$('cards').children[mapIndex].querySelector('svg').outerHTML.replace('<svg', '<svg class="road"')}<div><small>서킷</small><b>${t.name}</b><p>${(t.length / 1000).toFixed(2)} km, ${watch ? '계속 주행' : `${Sim.LAPS}랩`}</p></div>`,
     `<div><small>경기 설정</small><ul>${chips.map(([name, value], i) => `<li style="animation-delay:${i * 0.09}s"><small>${name}</small>${value}</li>`).join('')}</ul></div>`,
     '<b>출발 준비</b>',
   ][part];
@@ -3521,7 +3897,7 @@ $('menu').addEventListener('pointermove', e => {
   $('turnHint').hidden = true;
 });
 $('menu').addEventListener('lostpointercapture', () => $('menu').classList.remove('turning'));
-for (const [id, toggle] of [['menuTime', toggleTime], ['menuWeather', toggleWeather], ['menuTyre', toggleTyre], ['menuMode', toggleShift]]) $(id).querySelectorAll('button').forEach(el => el.addEventListener('click', () => { el.blur(); if (!el.classList.contains('on')) toggle(); }));
+for (const [id, toggle] of [['menuDrive', toggleWatch], ['menuTime', toggleTime], ['menuWeather', toggleWeather], ['menuTyre', toggleTyre], ['menuMode', toggleShift]]) $(id).querySelectorAll('button').forEach(el => el.addEventListener('click', () => { el.blur(); if (!el.classList.contains('on')) toggle(); }));
 $('menuSound').addEventListener('click', e => { e.currentTarget.blur(); toggleSound(); });
 $('myName').value = myName;
 $('myName').addEventListener('input', e => {
