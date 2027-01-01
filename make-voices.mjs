@@ -18,7 +18,7 @@ const sentences = x => [...new Set(strings(x).flatMap(text => text.match(/[^.!?]
 }))];
 const SETS = {
   radio: { voice: 'Daniel', words: 205, rate: 8000, lines: sentences([read('RADIO'), 'Turn {t}.']) },
-  commentary: { voice: 'Samantha', words: 205, rate: 16000, lines: sentences([read('COMMENTARY'), read('COLOUR'), read('FLAG')]) },
+  commentary: { voice: 'Samantha', words: 205, rate: 16000, lines: sentences([read('COMMENTARY'), read('COLOUR'), read('RAIN_COLOUR'), read('NIGHT_COLOUR'), read('FLAG')]) },
 };
 
 const mulaw = v => { // -1~1 -> 8비트
