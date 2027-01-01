@@ -89,9 +89,14 @@
   #helpBox button { padding: 9px 16px; border: 0; border-radius: 4px; background: #333c47; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   #helpBox button:hover { background: #43505e; }
   #helpBox ul { padding: 0; }
-  #viewName { margin-left: auto; color: #c3ccd5; }
+  #viewName, #helpBox small { margin-left: auto; font-size: 13px; color: #c3ccd5; }
   #helpBox li { display: flex; align-items: center; gap: 16px; padding: 7px 0; border-top: 1px solid #262e37; list-style: none; font-size: 15px; }
-  #helpBox kbd { flex: none; min-width: 52px; padding: 4px 10px; border-radius: 5px; background: #26303b; box-shadow: 0 2px 0 #000; font: inherit; font-weight: 700; text-align: center; color: #ffd23c; }
+  #helpBox kbd { flex: none; min-width: 66px; padding: 4px 10px; border-radius: 5px; background: #26303b; box-shadow: 0 2px 0 #000; font: inherit; font-weight: 700; text-align: center; color: #ffd23c; }
+  #drs { left: 50%; top: 14%; transform: translateX(-50%); padding: 9px 22px; background: #ffd23c; color: #14181e; font-size: 20px; font-weight: 900; white-space: nowrap; }
+  #drs.on { background: #16b455; color: #fff; }
+  #dash #drsLamp { fill: #4a5561; font-size: 15px; font-weight: 900; }
+  #dash #drsLamp.ready { fill: #ffd23c; }
+  #dash #drsLamp.on { fill: #2fe07c; }
   #warn { left: 50%; top: 24%; transform: translateX(-50%); background: #c92a1e; font-size: 18px; font-weight: 700; text-align: center; }
   #lights { left: 50%; top: 14%; transform: translateX(-50%); display: flex; gap: 12px; padding: 16px 20px; background: #12161c; }
   #lights i { width: 42px; height: 42px; border-radius: 50%; background: #2c333c; }
@@ -374,7 +379,7 @@
     <g id="rpmMarks"></g>
     <path id="needle" d="M137 40L139 6h2L143 40z"/>
     <text id="speed" y="112"></text><text x="140" y="129">KM/H</text>
-    <text id="gear" x="140" y="167"></text>
+    <text id="gear" x="140" y="167"></text><text id="drsLamp" x="258" y="18">DRS</text>
   </svg>
   <span id="mode"></span>
 </div>
@@ -387,6 +392,7 @@
 </div>
 <div class="hud" id="warn" hidden></div>
 <div class="hud" id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+<div class="hud" id="drs" hidden></div>
 <div class="hud" id="go" hidden>출발!</div>
 <div class="hud" id="result" hidden>
   <h1 id="resultTitle"></h1>
@@ -471,6 +477,7 @@
       <li><kbd>↑</kbd><span>가속</span></li>
       <li><kbd>↓</kbd><span>브레이크</span></li>
       <li><kbd>← →</kbd><span>조향</span></li>
+      <li><kbd>Space</kbd><span>DRS 열기</span><small>초록 구간에서 앞차와 1초 안, 2랩부터</small></li>
       <li><kbd>M</kbd><span>수동/자동</span></li>
       <li><kbd>A</kbd><span>기어 내림</span></li>
       <li><kbd>S</kbd><span>기어 올림</span></li>
@@ -504,7 +511,7 @@
     '지금 횡가속도': 'Lateral G now', '진입': 'Entry', '정점': 'Apex', '탈출': 'Exit', '가속': 'Throttle', '제동': 'Brake', '핸들': 'Steering', '이전 코너': 'Previous corner',
     '다음 코너': 'Next corner', '최고 속도 구간': 'Top speed section', '가장 느린 코너': 'Slowest corner', '초록': 'Green', '빨강': 'Red', '노랑': 'Yellow', '코너 한계 속도': 'Corner limit',
     '시점': 'Camera', '처음부터': 'Restart', '소리': 'Sound', '메인 메뉴': 'Main menu', '차량 내구도': 'Car condition', '브레이크': 'Brake', '조향': 'Steer', '수동/자동': 'Manual/auto',
-    '기어 내림': 'Gear down', '기어 올림': 'Gear up', '재시작': 'Restart', '시점 변경': 'Change camera', '조작 방법': 'Controls', '닫기 (F1)': 'Close (F1)', '왼쪽 앞': 'Front left', '오른쪽 앞': 'Front right', '왼쪽 뒤': 'Rear left',
+    '기어 내림': 'Gear down', '기어 올림': 'Gear up', '재시작': 'Restart', '시점 변경': 'Change camera', '조작 방법': 'Controls', 'DRS 열기': 'Open DRS', '초록 구간에서 앞차와 1초 안, 2랩부터': 'Green zones, within 1s, from lap 2', 'DRS 사용 가능: Space': 'DRS available: Space', 'DRS 열림': 'DRS open', '닫기 (F1)': 'Close (F1)', '왼쪽 앞': 'Front left', '오른쪽 앞': 'Front right', '왼쪽 뒤': 'Rear left',
     '오른쪽 뒤': 'Rear right', '출발!': 'GO!', '다시 달리기 (R)': 'Race again (R)', '메인 메뉴 (Esc)': 'Main menu (Esc)', 'Enter나 클릭으로 건너뛰기': 'Press Enter or click to skip',
     '1. 팀과 이름': '1. Team & name', '2. 서킷': '2. Circuit', '3. 경기 설정': '3. Race setup', '마우스로 끌면 차를 돌려 볼 수 있습니다': 'Drag to rotate the car',
     '어느 팀으로 달릴까요?': 'Choose your team', '내 이름': 'Name', '이름 입력 (안 써도 됨)': 'Your name (optional)', '어디서 달릴까요?': 'Choose a circuit', '어떻게 달릴까요?': 'Race setup',
@@ -605,6 +612,7 @@ const Sim = (() => {
   // 피트레인: 위치는 출발선 기준 거리(m). 2랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
   const PIT = { begin: -235, turn: -160, lane: -116, out: 140, end: 185, d: 17, boxD: 21, limit: 80 / 3.6, jack: 0.6, sweep: 0.75, zone: [0.55, 0.8], penalty: 0.45 };
   const SPIN_RATE = 0.22; // 비 오는 날 드라이 타이어로 코너를 돌 때 1초마다 미끄러질 확률
+  const DRS = { drag: 0.68, top: 1.055, gap: 1, from: 50, min: 480, max: 3 }; // 열었을 때 저항과 8단 한계 속도 배율, 앞차와의 간격(초), 직선이 시작되고 몇 m 뒤부터인지, 구간이 되는 직선 길이(m), 서킷마다 최대 개수
   const WET_DRAG = 1.35; // 젖은 노면의 저항 배율
   const SHIFT_CUT = { auto: 0.16, manual: 0.05 };
   // AI 19명: 앞에서 출발할수록 빠름. pace = 코너와 직선 속도 배율, lane = 평소 달리는 위치
@@ -1015,7 +1023,12 @@ const Sim = (() => {
       return { i: best, s: (best * step + clamp(along, -step, step) + length) % length, d: side * Math.sqrt(Math.max(0, bd - along * along)) };
     }
     const checkpoints = Math.round(length / CP_GAP);
-    return { name, aiPace, x, z, heading, curve, speed, N, step, length, at, locate, rise, wall, over, barrier, halfWidth, checkpoints, segment: length / checkpoints };
+    // DRS 구간: 가장 긴 직선들. 긴 직선이 없는 서킷(모나코)은 하나만
+    const straights = [], firstBend = curve.findIndex(k => Math.abs(k) >= 0.004);
+    for (let i = firstBend, from = i; i <= firstBend + N; i++) if (Math.abs(curve[at(i)]) >= 0.004) { straights.push({ from: at(from + 1) * step + DRS.from, length: (i - from - 1) * step - DRS.from }); from = i; }
+    straights.sort((a, b) => b.length - a.length);
+    const drs = straights.filter((z, i) => !i || z.length + DRS.from >= DRS.min).slice(0, DRS.max);
+    return { name, aiPace, drs, x, z, heading, curve, speed, N, step, length, at, locate, rise, wall, over, barrier, halfWidth, checkpoints, segment: length / checkpoints };
   }
   const tracks = MAPS.map(buildTrack);
   let track = tracks[0];
@@ -1042,19 +1055,19 @@ const Sim = (() => {
     car.shiftCut = Math.max(0, car.shiftCut - dt);
     car.hitGap = Math.max(0, car.hitGap - dt);
 
-    const hold = grip(car), top = GEAR_TOP[car.gear - 1], ratio = Math.max(0, car.v) / top;
-    let a = -DRAG * (wet ? WET_DRAG : 1) * car.v * Math.abs(car.v);
+    const wing = car.drs ? DRS.top : 1, hold = grip(car), top = GEAR_TOP[car.gear - 1] * (car.gear === 8 ? wing : 1), ratio = Math.max(0, car.v) / top;
+    let a = -DRAG * (wet ? WET_DRAG : 1) * (car.drs ? DRS.drag : 1) * car.v * Math.abs(car.v);
     if (input.brake) {
       if (car.v > 0) a -= (onGrass ? BRAKE * 0.5 : BRAKE) * hold;
       else a -= car.v > -10 ? 8 : 0;
     } else if (input.throttle) {
       if (car.v < 0) a += BRAKE;
-      else if (ratio < 1 && car.v < GEAR_TOP[7] * wear(car).top && car.shiftCut <= 0) {
+      else if (ratio < 1 && car.v < GEAR_TOP[7] * wing * wear(car).top && car.shiftCut <= 0) {
         const pull = car.gear === 1 ? Math.max(0.85, torque(ratio)) : torque(ratio);
         a += Math.min(TRACTION * hold, POWER * wear(car).top ** 3 / Math.max(car.v, 1)) * pull; // 최고 속도는 힘의 세제곱근에 비례
       }
     } else a -= Math.sign(car.v) * Math.min(4, Math.abs(car.v) / dt);
-    if (ratio > 1.01) a -= 14; // 너무 낮은 기어: 엔진 브레이크
+    if (ratio > (car.gear === 8 ? DRS.top + 0.01 : 1.01)) a -= 14; // 너무 낮은 기어: 엔진 브레이크
     if (onGrass && car.v > 20) a -= (car.v - 20) * 1.6;
     a -= Math.abs(input.steer) * car.v * 0.05;
 
@@ -1135,6 +1148,19 @@ const Sim = (() => {
   }
 
   // --- AI 운전 ---
+  // DRS: 1랩을 마친 뒤 마른 노면에서, 구간에 들어설 때 앞차와 1초 안이면 그 구간 동안 쓸 수 있음. 브레이크를 밟거나 구간이 끝나면 닫힘
+  function updateDrs(car, cars, input) {
+    const zone = track.drs.find(z => (car.s - z.from + track.length) % track.length < z.length) ?? null;
+    if (zone !== car.zone) {
+      car.zone = zone;
+      car.drsReady = !!zone && !wet && car.laps.length > 0 && car.finish === null && cars.some(o => o !== car && !o.pit && o.health > 0 && gapAhead(car, o) < car.v * DRS.gap);
+    }
+    if (car.drs && input.brake) car.drsReady = false; // 한 번 닫히면 다음 구간까지 못 엶
+    const can = car.drsReady && !input.brake && car.health > 30; // 30% 아래면 뒷날개가 없음
+    car.drs = can && (car.drs || !!input.drs);
+  }
+  // AI가 DRS로 더 빨리 달려도 되는지: 곧 줄여야 하는 곳이 아니면 목표 속도를 높임
+  const drsPace = (car, v) => { const i = Math.round(car.s / track.step); return car.drs && v[track.at(i + Math.round(car.v * 0.5 / track.step))] >= v[track.at(i)] - 0.05 ? DRS.top : 1; };
   function gapAhead(from, to) { return (to.s - from.s + track.length) % track.length; }
 
   function aiInput(car, cars, dt) {
@@ -1166,8 +1192,8 @@ const Sim = (() => {
     const tx = track.x[i] - Math.sin(track.heading[i]) * car.target;
     const tz = track.z[i] + Math.cos(track.heading[i]) * car.target;
     const err = wrapAngle(Math.atan2(tz - car.z, tx - car.x) - car.h);
-    const want = Math.min(track.speed[track.at(Math.round(car.s / track.step))] * car.pace * track.aiPace * level.pace * Math.sqrt(grip(car)), limit);
-    return { throttle: car.v < want, brake: car.v > want + 1.5, steer: clamp(err * 4 / Math.max(car.maxYaw, 0.2), -1, 1) };
+    const want = Math.min(track.speed[track.at(Math.round(car.s / track.step))] * car.pace * track.aiPace * level.pace * Math.sqrt(grip(car)) * drsPace(car, track.speed), limit);
+    return { drs: true, throttle: car.v < want, brake: car.v > want + 1.5, steer: clamp(err * 4 / Math.max(car.maxYaw, 0.2), -1, 1) };
   }
 
   // --- AI 관람: 가장 빠른 주행 라인을 찾아 그대로 달림 ---
@@ -1265,8 +1291,8 @@ const Sim = (() => {
     const line = racingLine(), f = car.s / track.step, i = track.at(Math.floor(f)), j = track.at(i + 1), mix = a => a[i] + (a[j] - a[i]) * (f - Math.floor(f));
     const ahead = line.k[track.at(Math.round(f + car.v * 0.012 / track.step))], off = wrapAngle(car.h + Math.atan2(car.slip, Math.max(car.v, 5)) - line.h[i] - wrapAngle(line.h[j] - line.h[i]) * (f - Math.floor(f)));
     const yaw = car.v * ahead - 7 * off - 12 * (car.d - mix(line.d) - shift) / Math.max(car.v, 8), fast = mix(line.v), side = Math.min(1, Math.abs(shift) / 3.6);
-    const want = Math.min((fast + (Math.min(fast, track.speed[i]) - fast) * side) * pace * Math.sqrt(grip(car) / (wet ? 0.74 : 1)), limit); // 라인 밖에서는 가운데로 달릴 때의 속도로
-    return { throttle: car.v < want, brake: car.v > want + 0.35, steer: clamp(yaw / Math.max(car.maxYaw || Math.min(car.v / 9, GRIP * grip(car) / Math.max(car.v, 1), 2.2), 0.2), -1, 1) };
+    const want = Math.min((fast + (Math.min(fast, track.speed[i]) - fast) * side) * pace * Math.sqrt(grip(car) / (wet ? 0.74 : 1)) * drsPace(car, line.v), limit); // 라인 밖에서는 가운데로 달릴 때의 속도로
+    return { drs: true, throttle: car.v < want, brake: car.v > want + 0.35, steer: clamp(yaw / Math.max(car.maxYaw || Math.min(car.v / 9, GRIP * grip(car) / Math.max(car.v, 1), 2.2), 0.2), -1, 1) };
   }
   function jump(race, s) { // 관람 중 그 자리로 옮김. 다음에 출발선을 지날 때부터 다시 시간을 잼
     const c = race.player, line = racingLine(), i = track.at(Math.round(s / track.step)), v = line.v[i];
@@ -1293,6 +1319,7 @@ const Sim = (() => {
     const u = c.s - track.length, p = c.pit = { u, from: c.d, turn: Math.max(PIT.turn, u), box: pitBox(c.box), stopped: false, done: false, time: 0, tyres: 0, mark: 0, hold: 0, free: 0, pace: 0.42 + Math.random() * 0.45 };
     while (p.box < u + 60) p.box += 12; // 늦게 들어오면 다음 빈 자리로
     c.pitted = true;
+    c.drs = c.drsReady = false;
     c.v = Math.max(0, c.v);
     c.slip = c.spin = 0;
     p.yaw = wrapAngle(c.h - pitPose(p).h);
@@ -1356,7 +1383,7 @@ const Sim = (() => {
       const s = track.length - 8 - k * 8, i = track.at(Math.round(s / track.step)), d = k % 2 ? 3 : -3, h = track.heading[i];
       return { ...info, x: track.x[i] - Math.sin(h) * d, z: track.z[i] + Math.cos(h) * d, h, s, d, target: level.pro ? d - racingLine().d[i] : d,
         v: 0, slip: 0, steer: 0, throttle: false, brake: false, hit: 0, hitGap: 0, spin: 0, spinWay: 0, spinGap: 0, health: 100, outTime: 0, maxYaw: 0, gear: 1, rpm: IDLE_RPM, shiftCut: 0, auto: true, passSide: 0,
-        tyre: rain ? 'rain' : 'dry', startTyre: rain ? 'rain' : 'dry', box: k, pit: null, pitted: false, passed: 0, progress: 0, missed: false, lapStart: 0, laps: [], finish: null };
+        tyre: rain ? 'rain' : 'dry', startTyre: rain ? 'rain' : 'dry', box: k, zone: null, drsReady: false, drs: false, pit: null, pitted: false, passed: 0, progress: 0, missed: false, lapStart: 0, laps: [], finish: null };
     });
     const player = cars[cars.length - 1];
     player.auto = auto;
@@ -1444,7 +1471,9 @@ const Sim = (() => {
       if (c.pit) { stepPit(c, active, dt); continue; }
       const ai = !c.isPlayer || c.finish !== null; // 완주한 플레이어 차는 자동으로 계속 주행
       if (c.isPlayer && c.finish !== null) c.auto = true;
-      stepCar(c, race.watch ? expertInput(c) : ai ? aiInput(c, active, dt) : input, dt);
+      const drive = race.watch ? expertInput(c) : ai ? aiInput(c, active, dt) : input;
+      updateDrs(c, active, drive);
+      stepCar(c, drive, dt);
     }
     for (let i = 0; i < active.length; i++) for (let j = i + 1; j < active.length; j++) if (!active[i].pit && !active[j].pit) collide(active[i], active[j]);
     race.cars.forEach(c => updateProgress(c, race));
@@ -2596,6 +2625,21 @@ function buildTrack(theme) {
     }
   }
 
+  // --- DRS 구간 시작: 도로를 가로지르는 초록 선과 표지판 ---
+  {
+    const lines = [], signs = [], face = lambert(0xffffff, { side: THREE.DoubleSide, map: texture(256, 128, (g, w, h) => { g.fillStyle = '#0b8f3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#fff'; g.font = '900 78px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('DRS', w / 2, h / 2 + 4); }) });
+    for (const zone of track.drs) {
+      const i = track.at(Math.round(zone.from / track.step)), h = track.heading[i], [x, z] = spot(i, 0), [sx, sz] = spot(i, -(W + 2.2)), y = track.rise[i];
+      lines.push(new THREE.PlaneGeometry(0.6, W * 2).rotateX(-Math.PI / 2).rotateY(-h).translate(x, y + 0.06, z));
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), face);
+      sign.position.set(sx, y + 1.9, sz);
+      sign.rotation.y = -h - Math.PI / 2;
+      world.add(sign);
+      signs.push([new THREE.BoxGeometry(0.1, 1.5, 0.1).translate(sx, y + 0.7, sz), 0x3a3f46]);
+    }
+    world.add(new THREE.Mesh(merge(lines.map(g => [g, 0x18c45a])), lambert(0xffffff, { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })), new THREE.Mesh(merge(signs), lambert(0xffffff, { vertexColors: true })));
+  }
+
   // --- 피트레인: 진입로, 제한 속도 선, 팀별 정차 칸 ---
   {
     const { turn, lane, out, end, d, boxD } = Sim.PIT, pos = [], paintPit = [], lift = 0.056;
@@ -3569,11 +3613,9 @@ const buildParts = quality => {
     const front = -2.13 - 0.2 * smooth(0.55, 0, v), back = -2.7 + 0.1 * smooth(0.35, 0, v) + 0.09 * smooth(0.86, 1, v);
     return [front + (back - front) * u, 0.43 + v * 0.72 - 0.035 * smooth(0.8, 1, v) * (1 - u) ** 2, s * (0.63 - 0.075 * smooth(0.5, 0, v) - 0.02 * smooth(0.88, 1, v))];
   };
-  const rearWingPaint = merge([
-    [sweep(mainWing, 0.13)],
-    [sweep(Array.from({ length: 25 }, (_, i) => { const t = i / 12 - 1; return { x: -2.45, y: 1.02 + 0.012 * Math.abs(t), z: t * 0.6 || 1e-4, c: 0.2, a: 0.62, r: 0 }; }), 0.08)],
-    ...both(s => [[sheet(plateAt(s), 20, 22)]]),
-  ]);
+  const flapAt = () => sweep(Array.from({ length: 25 }, (_, i) => { const t = i / 12 - 1; return { x: -2.45, y: 1.02 + 0.012 * Math.abs(t), z: t * 0.6 || 1e-4, c: 0.2, a: 0.62, r: 0 }; }), 0.08);
+  const fixedWing = () => [[sweep(mainWing, 0.13)], ...both(s => [[sheet(plateAt(s), 20, 22)]])];
+  const rearWingPaint = merge([...fixedWing(), [flapAt()]]), rearWingFixed = merge(fixedWing()), rearFlap = merge([[flapAt()]]); // 통째(차고의 예비 날개), 차에 다는 것: 고정된 부분과 DRS로 열리는 윗날개
   const rearWingCarbon = merge([
     ...[[-2.2, 0.47, 0.22, 0.24], [-2.35, 0.565, 0.17, 0.5]].map(([x, y, c, a]) => [sweep(Array.from({ length: 21 }, (_, i) => { const t = i / 10 - 1; return { x, y: y - 0.05 * (1 - t * t), z: t * 0.565 || 1e-4, c, a, r: 0 }; })), DARK]),
     ...both(s => [
@@ -3645,7 +3687,7 @@ const buildParts = quality => {
     g.computeVertexNormals();
     return g;
   };
-  return { body, carbon, helmet, frontWingPaint, frontWingCarbon, rearWingPaint, rearWingCarbon, frontWheel: wheel(0.33), rearWheel: wheel(0.43), duct: { 1: duct(1), '-1': duct(-1) }, arch: { 1: arch(1), '-1': arch(-1) }, light, decal: quads(decal), rearDecal: quads(rearDecal) };
+  return { body, carbon, helmet, frontWingPaint, frontWingCarbon, rearWingPaint, rearWingFixed, rearFlap, rearWingCarbon, frontWheel: wheel(0.33), rearWheel: wheel(0.43), duct: { 1: duct(1), '-1': duct(-1) }, arch: { 1: arch(1), '-1': arch(-1) }, light, decal: quads(decal), rearDecal: quads(rearDecal) };
 };
 const CAR_PARTS = buildParts(1), HERO_PARTS = buildParts(2.5);
 detail = 1;
@@ -3802,11 +3844,17 @@ function buildCar(_, i) {
   const helmet = part(parts.helmet, MATERIALS.helmet, car, i === 19);
   paint(parts.frontWingPaint, frontWing, wingPaints);
   part(parts.frontWingCarbon, carbon, frontWing, false);
-  paint(parts.rearWingPaint, rearWing, wingPaints);
+  const flap = new THREE.Group(), hinge = new THREE.Group(); // DRS 윗날개는 뒤쪽 끝을 축으로 앞이 들림
+  flap.position.set(-2.613, 1.136, 0);
+  hinge.position.set(2.613, -1.136, 0);
+  flap.add(hinge);
+  rearWing.add(flap);
+  paint(parts.rearWingFixed, rearWing, wingPaints);
+  paint(parts.rearFlap, hinge, wingPaints);
   part(parts.rearWingCarbon, carbon, rearWing, false);
   const text = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false });
   part(parts.decal, text, car, false);
-  part(parts.rearDecal, text, rearWing, false);
+  part(parts.rearDecal, text, hinge, false);
   const light = part(parts.light, MATERIALS.lightOff, car, false);
   const wheels = [], front = [], discs = [], spins = [], stripes = [];
   for (const [x, z] of [[1.6, 0.8], [1.6, -0.8], [-1.7, 0.77], [-1.7, -0.77]]) {
@@ -3828,7 +3876,7 @@ function buildCar(_, i) {
   const crew = [-1, 1].map(side => { const m = part(side < 0 ? CREW.left : CREW.right, MATERIALS.blob, car, false); m.visible = false; return m; });
   scene.add(car);
   car.traverse(o => { if (o.isMesh) o.userData.casts = o.castShadow; });
-  return { car, fine, wheels, front, discs, spins, stripes, frontWing, rearWing, light, painted, text, crew, helmet, tyres: 0, pop: [0, 0, 0, 0], team: -1 };
+  return { car, fine, wheels, front, discs, spins, stripes, frontWing, rearWing, flap, light, painted, text, crew, helmet, tyres: 0, pop: [0, 0, 0, 0], team: -1 };
 }
 const carViews = Array.from({ length: 20 }, buildCar);
 
@@ -4103,13 +4151,14 @@ function applyTeams() {
 
 function drawCars(dt) {
   race.cars.forEach((c, i) => {
-    const { car, fine, wheels, front, discs, spins, stripes, frontWing, rearWing, light } = carViews[i], hot = c.brake && c.v > 25;
+    const { car, fine, wheels, front, discs, spins, stripes, frontWing, rearWing, flap, light } = carViews[i], hot = c.brake && c.v > 25;
     car.visible = c.isPlayer || c.outTime < Sim.OUT_CLEAR;
     const gap = race.watch ? 0 : Math.hypot(c.x - camera.position.x, c.z - camera.position.z), close = gap < 45, shaded = gap < 75;
     [...fine, ...discs].forEach(o => { o.visible = close; }); // 먼 차는 작은 부품과 그림자를 생략해 가볍게
     if (carViews[i].shaded !== shaded) { carViews[i].shaded = shaded; car.traverse(o => { if (o.isMesh) o.castShadow = shaded && o.userData.casts; }); }
     frontWing.visible = c.health > 60; // 손상이 쌓이면 앞날개, 뒷날개 순으로 떨어져 나감
     rearWing.visible = c.health > 30;
+    flap.rotation.z += ((c.drs ? 0.55 : 0) - flap.rotation.z) * Math.min(1, dt * 14);
     light.material = c.brake ? MATERIALS.lightOn : MATERIALS.lightOff;
     const shake = c.onGrass ? Math.min(Math.abs(c.v), 25) * 0.002 : 0;
     const road = Sim.rise(c);
@@ -4478,6 +4527,7 @@ addEventListener('keydown', e => {
     if (ok !== null && audio) ok ? (burst(1900, 0.7, 0.05), burst(420, 0.6, 0.09)) : beep(170, 0.18); // 휠건 소리, 실패음
     return;
   }
+  if (e.code === 'Space') { e.preventDefault(); keys.Space = true; return; }
   if (e.repeat) return;
   const p = race.player;
   if (e.code === 'KeyR') restart();
@@ -4497,7 +4547,7 @@ function readInput(dt) {
   const want = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0);
   const rate = want === 0 || want * steer < 0 ? 9 : 5; // 키보드 조향을 부드럽게
   steer += clamp(want - steer, -rate * dt, rate * dt);
-  return { throttle: !!keys.ArrowUp, brake: !!keys.ArrowDown, steer };
+  return { drs: !!keys.Space, throttle: !!keys.ArrowUp, brake: !!keys.ArrowDown, steer };
 }
 
 // --- 소리: 모두 코드로 합성. 브라우저 정책상 첫 키 입력이나 클릭 뒤에 켜짐 ---
@@ -5049,7 +5099,7 @@ for (let i = 0; i <= 12; i++) { // RPM 눈금: 1000마다 선, 2000마다 숫자
 }
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 const mapCanvas = document.querySelector('#map canvas'), map = mapCanvas.getContext('2d');
-let mapX, mapY, mapPath;
+let mapX, mapY, mapPath, mapDrs;
 function fitMap() {
   const fit = (list, size) => {
     const lo = Math.min(...list), scale = (size - 30) / (Math.max(...list) - lo);
@@ -5060,12 +5110,27 @@ function fitMap() {
   mapPath = new Path2D();
   track.x.forEach((x, i) => mapPath.lineTo(mapX(x), mapY(track.z[i])));
   mapPath.closePath();
+  mapDrs = new Path2D();
+  for (const { from, length } of track.drs) for (let u = 0; u < length; u += track.step) { const i = track.at(Math.round((from + u) / track.step)); mapDrs[u ? 'lineTo' : 'moveTo'](mapX(track.x[i]), mapY(track.z[i])); }
+}
+
+let drsShown = '';
+function drawDrs(p) {
+  const now = p.drs ? 'on' : p.drsReady && p.finish === null && p.health > 30 ? 'ready' : '';
+  if (now === drsShown) return;
+  if (audio && now) now === 'on' ? burst(900, 0.5, 0.08) : beep(1250, 0.09);
+  drsShown = now;
+  $('drs').hidden = !now;
+  $('drs').textContent = tr(now === 'on' ? 'DRS 열림' : 'DRS 사용 가능: Space');
+  $('drs').className = `hud ${now}`;
+  $('drsLamp').setAttribute('class', now);
 }
 
 function drawMap() {
   map.clearRect(0, 0, 400, 260);
   map.lineJoin = 'round';
   map.strokeStyle = '#8c98a5'; map.lineWidth = 9; map.stroke(mapPath);
+  map.strokeStyle = '#27c466'; map.stroke(mapDrs); // DRS 구간
   map.fillStyle = '#fff'; map.fillRect(mapX(track.x[0]) - 2, mapY(track.z[0]) - 9, 4, 18);
   const dot = (x, z, r, fill) => {
     map.beginPath(); map.arc(mapX(x), mapY(z), r, 0, 7);
@@ -5136,13 +5201,14 @@ function drawHud() {
   $('damage').classList.toggle('hit', performance.now() < hitUntil);
 
   drawPit(p.pit);
+  drawDrs(p);
   $('lights').hidden = race.started;
   [...$('lights').children].forEach((el, i) => el.classList.toggle('on', i < race.lights));
   $('go').hidden = !race.started || race.time > 1.2;
 
   const over = p.finish !== null || p.outTime > 2;
   $('board').hidden = over; // 끝나면 결과표가 대신함
-  const rows = race.order.map((c, i) => `<li class="${c.isPlayer ? 'me' : c.health <= 0 ? 'out' : ''}"><span>${i + 1}</span><svg viewBox="0 0 36 24">${EMBLEMS[teamOf(race.cars.indexOf(c))]}</svg>${safe(c.code)}${c.pit ? '<em>PIT</em>' : ''}</li>`).join('');
+  const rows = race.order.map((c, i) => `<li class="${c.isPlayer ? 'me' : c.health <= 0 ? 'out' : ''}"><span>${i + 1}</span><svg viewBox="0 0 36 24">${EMBLEMS[teamOf(race.cars.indexOf(c))]}</svg>${safe(c.code)}${c.pit ? '<em>PIT</em>' : c.drs ? '<em>DRS</em>' : ''}</li>`).join('');
   if (rows !== boardRows) $('board').innerHTML = boardRows = rows;
   $('result').hidden = !over;
   const key = over ? race.order.map(c => c.name + c.finish + (c.health <= 0)).join() : '';
