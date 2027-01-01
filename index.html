@@ -12,28 +12,30 @@
   .hud { position: fixed; background: rgba(16, 20, 26, .78); border-radius: 6px; padding: 12px 16px; pointer-events: none; }
   .label { font-size: 12px; color: #b4bfca; }
   /* 왼쪽 위 카드: 한 줄에 하나씩, 숫자가 바뀌어도 너비가 그대로 */
-  #race { position: fixed; left: 20px; top: 20px; display: flex; flex-direction: column; gap: 5px; width: 280px; font-variant-numeric: tabular-nums; }
-  #race .hud { position: static; padding: 0 14px; white-space: nowrap; }
-  #race .card { display: flex; justify-content: space-between; height: 34px; }
+  #race { position: fixed; left: 20px; top: 20px; display: flex; flex-direction: column; gap: 5px; width: 170px; font-variant-numeric: tabular-nums; }
+  #race .hud { position: static; padding: 0 10px; white-space: nowrap; }
+  #race .card { display: flex; justify-content: space-between; height: 30px; }
   #race .card div { display: flex; flex: 1; align-items: center; justify-content: space-between; }
-  #race .card div + div { margin-left: 24px; }
-  #race .card b { font-size: 22px; line-height: 1; }
+  #race .card div + div { margin-left: 12px; }
+  #race .card b { font-size: 19px; line-height: 1; }
   #race i { display: inline-block; width: .64em; font-style: normal; text-align: center; } /* 숫자마다 같은 너비의 칸: 시간이 흘러도 떨리지 않음 */
-  #race small { font-size: 14px; color: #b4bfca; }
-  #race #times { height: 32px; font-size: 13px; line-height: 32px; }
-  #race #worldRecord { padding: 5px 11px; border-left: 3px solid #e10600; font-size: 13px; line-height: 19px; }
+  #race small { font-size: 12px; color: #b4bfca; }
+  #race #times { padding-block: 4px; font-size: 13px; line-height: 21px; }
+  #times div { display: flex; justify-content: space-between; }
+  #race #worldRecord { padding: 5px 7px; border-left: 3px solid #e10600; font-size: 12px; line-height: 17px; white-space: pre-line; }
   #worldRecord b { font-size: 12px; color: #ffd23c; }
   body.watch #race { width: 330px; }
+  body.watch #times { display: flex; justify-content: space-between; }
+  body.watch #times div { gap: 5px; }
   body.watch #race .card div { margin: 0; }
   body.watch #race #worldRecord { position: fixed; left: 358px; top: 20px; } /* 관람에서는 아래에 코너 정보가 있어 옆으로 */
-  #board { --row: clamp(15px, (100vh - 338px) / 20, 25px); left: 20px; top: 228px; padding: 5px; list-style: none; font-size: calc(var(--row) * .6); font-weight: 600; }
-  #board li { display: grid; grid-template-columns: 1.7em 2.5em 3em 1.9em; align-items: center; column-gap: .55em; height: var(--row); padding: 0 .4em; border-radius: 3px; white-space: nowrap; }
+  #board { --row: clamp(15px, (100vh - 333px) / 20, 25px); left: 20px; top: 263px; width: 170px; padding: 5px; list-style: none; font-size: calc(var(--row) * .6); font-weight: 600; }
+  #board li { display: grid; grid-template-columns: 1.7em 2.5em 1fr auto; align-items: center; column-gap: .55em; height: var(--row); padding: 0 .4em; border-radius: 3px; white-space: nowrap; }
   #board span { text-align: right; color: #b4bfca; }
   #board svg { display: block; width: 100%; height: calc(var(--row) * .8); }
   #board .me { background: #ffd23c; color: #14181e; }
   #board .me span { color: inherit; }
   #board .out { opacity: .4; }
-  #board { padding-right: 2px; }
   #board em { font-style: normal; font-size: .8em; color: #3ecf72; }
   #board .me em { color: inherit; }
   #pit { left: 50%; top: 13%; transform: translateX(-50%); width: 440px; padding: 16px 20px 18px; text-align: center; background: rgba(16, 20, 26, .9); }
@@ -76,8 +78,20 @@
   #dash circle { fill: none; stroke-width: 6; }
   #needle { transform-origin: 140px 130px; transition: transform .05s linear; fill: #fff; }
   #mode { font-size: 14px; font-weight: 700; }
-  #help { left: 20px; bottom: 20px; font-size: 13px; line-height: 1.7; }
-  #help kbd { font: inherit; font-weight: 700; color: #ffd23c; }
+  #helpHint { left: 20px; bottom: 20px; padding: 7px 14px; border: 0; color: #fff; font: inherit; font-size: 13px; cursor: pointer; pointer-events: auto; }
+  #helpHint kbd { margin-right: 4px; font: inherit; font-weight: 700; color: #ffd23c; }
+  /* F1 키로 여는 조작 방법 창 */
+  #help { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .65); }
+  #help[hidden] { display: none; }
+  #helpBox { width: min(460px, 92vw); padding: 22px 26px; border-radius: 12px; background: #10151b; box-shadow: 0 0 0 1px #2c353f, 0 20px 60px #000; }
+  #helpBox > div { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  #helpBox h2 { font-size: 24px; font-weight: 900; }
+  #helpBox button { padding: 9px 16px; border: 0; border-radius: 4px; background: #333c47; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #helpBox button:hover { background: #43505e; }
+  #helpBox ul { padding: 0; }
+  #viewName { margin-left: auto; color: #c3ccd5; }
+  #helpBox li { display: flex; align-items: center; gap: 16px; padding: 7px 0; border-top: 1px solid #262e37; list-style: none; font-size: 15px; }
+  #helpBox kbd { flex: none; min-width: 52px; padding: 4px 10px; border-radius: 5px; background: #26303b; box-shadow: 0 2px 0 #000; font: inherit; font-weight: 700; text-align: center; color: #ffd23c; }
   #warn { left: 50%; top: 24%; transform: translateX(-50%); background: #c92a1e; font-size: 18px; font-weight: 700; text-align: center; }
   #lights { left: 50%; top: 14%; transform: translateX(-50%); display: flex; gap: 12px; padding: 16px 20px; background: #12161c; }
   #lights i { width: 42px; height: 42px; border-radius: 50%; background: #2c333c; }
@@ -119,7 +133,7 @@
   #watchKeys em { font-style: normal; font-weight: 700; color: #3ecf72; }
   #watchKeys em:nth-of-type(2) { color: #ff6a5c; }
   #watchKeys em:nth-of-type(3) { color: #ffd23c; }
-  body.watch :is(#board, #damage, #help, #go, #totalCard, #race > :first-child > :first-child, #race small) { display: none; }
+  body.watch :is(#board, #damage, #helpHint, #go, #totalCard, #race > :first-child > :first-child, #race small) { display: none; }
   body.menu .hud:not(#loading) { display: none; }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(20px, 4vw, 56px); overflow-y: auto; background: linear-gradient(rgba(12, 16, 22, .6), rgba(12, 16, 22, 0) 30%, rgba(12, 16, 22, 0) 55%, rgba(12, 16, 22, .75)); }
   #menu { cursor: grab; touch-action: pan-y; }
@@ -220,7 +234,7 @@
   #setup h2 small { font-size: 13px; font-weight: 500; color: #c3ccd5; }
   #setup h2 small.bad { font-weight: 700; color: #ff8a7a; }
   #setup div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  #setup #levels { grid-template-columns: repeat(4, 1fr); }
+  #setup #levels { grid-template-columns: repeat(5, 1fr); }
   #setup #views { grid-template-columns: repeat(3, 1fr); }
   #setup button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 8px; border: 3px solid transparent; border-radius: 5px; background: #333c47; color: #c3ccd5; font: inherit; font-size: 16px; font-weight: 700; white-space: nowrap; cursor: pointer; }
   #setup button:not(.on):hover:enabled { background: #43505e; }
@@ -364,11 +378,7 @@
   </svg>
   <span id="mode"></span>
 </div>
-<div class="hud" id="help">
-  <kbd>↑</kbd> 가속 &nbsp;<kbd>↓</kbd> 브레이크 &nbsp;<kbd>←</kbd> <kbd>→</kbd> 조향<br>
-  <kbd>M</kbd> 수동/자동 &nbsp;<kbd>A</kbd> 기어 내림 &nbsp;<kbd>S</kbd> 기어 올림 &nbsp;<kbd>R</kbd> 재시작 &nbsp;<kbd>N</kbd> 소리 &nbsp;<kbd>Esc</kbd> 메인 메뉴<br>
-  <kbd>V</kbd> 시점 변경: <span id="viewName">추격</span>
-</div>
+<button class="hud" id="helpHint"><kbd>F1</kbd> 조작 방법</button>
 <div class="hud" id="pit" hidden>
   <h2 id="pitTitle"></h2>
   <p id="pitNote"></p>
@@ -454,6 +464,23 @@
     </div>
   </div>
 </div>
+<div id="help" hidden>
+  <div id="helpBox" role="dialog" aria-modal="true" aria-label="조작 방법">
+    <div><h2>조작 방법</h2><button id="closeHelp">닫기 (F1)</button></div>
+    <ul>
+      <li><kbd>↑</kbd><span>가속</span></li>
+      <li><kbd>↓</kbd><span>브레이크</span></li>
+      <li><kbd>← →</kbd><span>조향</span></li>
+      <li><kbd>M</kbd><span>수동/자동</span></li>
+      <li><kbd>A</kbd><span>기어 내림</span></li>
+      <li><kbd>S</kbd><span>기어 올림</span></li>
+      <li><kbd>V</kbd><span>시점 변경</span> <span id="viewName">추격</span></li>
+      <li><kbd>R</kbd><span>재시작</span></li>
+      <li><kbd>N</kbd><span>소리</span></li>
+      <li><kbd>Esc</kbd><span>메인 메뉴</span></li>
+    </ul>
+  </div>
+</div>
 <div id="records" hidden>
   <div id="recordsBox" role="dialog" aria-modal="true" aria-label="월드투어">
     <div id="recordsTop"><h1>월드투어</h1><div id="recordsSum"></div><button id="closeRecords">닫기 (Esc)</button></div>
@@ -473,11 +500,11 @@
 <script>
   // 화면 언어: 한국어가 기본이고, 영어는 아래 표에서 찾아 바꿈. 숫자가 섞이는 문장은 그 자리에서 loc(한국어, 영어)로 씀
   const EN = {
-    'F1 레이싱': 'F1 RACING', '레이싱': 'RACING', '순위': 'Position', '랩': 'Lap', '랩타임': 'Lap time', '전체 시간': 'Total time', '최고 속도': 'Top speed', '가장 빠른 코너': 'Fastest corner',
+    'F1 레이싱': 'F1 RACING', '레이싱': 'RACING', '순위': 'Pos', '랩': 'Lap', '랩타임': 'Lap time', '전체 시간': 'Total time', '최고 속도': 'Top speed', '가장 빠른 코너': 'Fastest corner',
     '지금 횡가속도': 'Lateral G now', '진입': 'Entry', '정점': 'Apex', '탈출': 'Exit', '가속': 'Throttle', '제동': 'Brake', '핸들': 'Steering', '이전 코너': 'Previous corner',
     '다음 코너': 'Next corner', '최고 속도 구간': 'Top speed section', '가장 느린 코너': 'Slowest corner', '초록': 'Green', '빨강': 'Red', '노랑': 'Yellow', '코너 한계 속도': 'Corner limit',
     '시점': 'Camera', '처음부터': 'Restart', '소리': 'Sound', '메인 메뉴': 'Main menu', '차량 내구도': 'Car condition', '브레이크': 'Brake', '조향': 'Steer', '수동/자동': 'Manual/auto',
-    '기어 내림': 'Gear down', '기어 올림': 'Gear up', '재시작': 'Restart', '시점 변경:': 'Camera:', '왼쪽 앞': 'Front left', '오른쪽 앞': 'Front right', '왼쪽 뒤': 'Rear left',
+    '기어 내림': 'Gear down', '기어 올림': 'Gear up', '재시작': 'Restart', '시점 변경': 'Change camera', '조작 방법': 'Controls', '닫기 (F1)': 'Close (F1)', '왼쪽 앞': 'Front left', '오른쪽 앞': 'Front right', '왼쪽 뒤': 'Rear left',
     '오른쪽 뒤': 'Rear right', '출발!': 'GO!', '다시 달리기 (R)': 'Race again (R)', '메인 메뉴 (Esc)': 'Main menu (Esc)', 'Enter나 클릭으로 건너뛰기': 'Press Enter or click to skip',
     '1. 팀과 이름': '1. Team & name', '2. 서킷': '2. Circuit', '3. 경기 설정': '3. Race setup', '마우스로 끌면 차를 돌려 볼 수 있습니다': 'Drag to rotate the car',
     '어느 팀으로 달릴까요?': 'Choose your team', '내 이름': 'Name', '이름 입력 (안 써도 됨)': 'Your name (optional)', '어디서 달릴까요?': 'Choose a circuit', '어떻게 달릴까요?': 'Race setup',
@@ -488,7 +515,7 @@
     '차고 문을 여는 중': 'Opening the garage', '처음에는 내려받는 데 시간이 걸립니다. 인터넷 연결이 필요합니다.': 'The first load takes a while. An internet connection is required.',
     '팀 라디오를 연결하는 중': 'Connecting team radio', '엔진에 시동을 거는 중': 'Firing up the engine', '서킷을 정비하는 중': 'Preparing the circuit', '차를 출발선에 세우는 중': 'Rolling onto the grid',
     '출발 준비 완료': 'Ready to race', 'assets.js 파일이 없습니다. index.html과 같은 폴더에 두세요.': 'assets.js is missing. Put it in the same folder as index.html.', '최하': 'Very easy',
-    '하': 'Easy', '중': 'Medium', '상': 'Hard', '추격': 'Chase', '먼 추격': 'Far chase', 'T캠': 'T-cam', '운전석': 'Cockpit', '노즈': 'Nose', '헬리콥터': 'Helicopter', '중계': 'TV',
+    '하': 'Easy', '중': 'Medium', '상': 'Hard', '최상': 'F1 Pro', '추격': 'Chase', '먼 추격': 'Far chase', 'T캠': 'T-cam', '운전석': 'Cockpit', '노즈': 'Nose', '헬리콥터': 'Helicopter', '중계': 'TV',
     '코너 상공': 'Above corner', '전 세계': 'World', '아시아·오세아니아': 'Asia-Pacific', '유럽': 'Europe', '중동': 'Middle East', '아메리카': 'Americas', '자세히 보기': 'View circuit',
     '가운데': 'middle', '바깥쪽': 'outside', '안쪽': 'inside', '나': 'You', '중계 해설': 'Commentary', '곧 직접 운전합니다': 'You take over soon', '타이어 교체': 'Tyre change',
     '피트 진입': 'Entering the pits', '자동 주행으로 트랙에 돌아갑니다': 'Driving back to the track automatically', '출발 준비': 'Get ready',
@@ -572,7 +599,8 @@ const Sim = (() => {
   const FENCE = 16; // 시가지가 아닌 서킷: 도로 가장자리에서 안전 철망까지의 거리
   const SAFE_HIT = 6, DAMAGE = 1.4; // 부딪힌 속도(m/s)가 SAFE_HIT를 넘으면, 넘은 만큼 x 배율(%)이 깎임
   // 난이도: damage = 내 차 파손 배율, flat = 배율 대신 충돌 한 번에 깎이는 고정값(%), pace = 상대 차 속도 배율
-  const LEVELS = [{ name: '최하', flat: 1, pace: 0.85 }, { name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }];
+  const LEVELS = [{ name: '최하', flat: 1, pace: 0.85 }, { name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }, { name: '최상', damage: 1.5, pro: true }]; // pro: 상대가 가장 빠른 라인으로 실제 F1 기록만큼 빠르게 달림
+  const START_LOSS = 4; // 최상: 서서 출발하느라 늦어지는 시간(초). 첫 랩이 실제 기록과 비슷해지도록 그만큼 빠르게 달림
   const HIT_GAP = 0.5; // flat일 때, 이 시간(초) 안에 이어진 접촉은 한 번의 충돌로 침
   // 피트레인: 위치는 출발선 기준 거리(m). 2랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
   const PIT = { begin: -235, turn: -160, lane: -116, out: 140, end: 185, d: 17, boxD: 21, limit: 80 / 3.6, jack: 0.6, sweep: 0.75, zone: [0.55, 0.8], penalty: 0.45 };
@@ -1111,10 +1139,12 @@ const Sim = (() => {
 
   function aiInput(car, cars, dt) {
     const edge = track.halfWidth - 2; // 추월할 때 붙을 수 있는 도로 가장자리
-    let lane = car.lane, limit = Infinity, nearest = 30;
+    const line = level.pro && racingLine(), base = line ? line.d[track.at(Math.round(car.s / track.step))] : 0; // base: 최상에서 따라 달릴 라인의 위치
+    let lane = line ? base : car.lane, limit = Infinity, nearest = 30;
     for (const o of cars) {
       if (o === car) continue;
       const gap = gapAhead(car, o);
+      if (line && gap < 60 && car.v > o.v && Math.abs(o.d - car.d) < 2.1) limit = Math.min(limit, Math.sqrt(o.v ** 2 + BRAKE * Math.max(0, gap - 7))); // 빠른 만큼 앞차에 맞춰 미리 줄임
       if (gap < nearest && Math.abs(o.d - car.d) < 3 && car.v > o.v - 2 && Math.abs(o.d) < track.halfWidth + 2) {
         nearest = gap;
         if (!car.passSide) car.passSide = o.d > 0 ? -1 : 1; // 더 넓은 쪽으로 추월
@@ -1129,7 +1159,8 @@ const Sim = (() => {
       const beside = cars.find(o => o !== car && Math.min(gapAhead(car, o), gapAhead(o, car)) < 7 && Math.abs(o.d - car.d) < 5);
       if (beside) lane = clamp(beside.d + (car.d > beside.d ? 3.6 : -3.6), -edge, edge);
     }
-    car.target += clamp(lane - car.target, -5 * dt, 5 * dt);
+    car.target += clamp(lane - base - car.target, -5 * dt, 5 * dt);
+    if (line) return expertInput(car, car.target, level.pace * (1 - (AI_CARS[0].pace - car.pace) * 0.27), limit); // 1등과 꼴찌의 차이는 약 3.6%
 
     const i = track.at(track.locate(car.x, car.z, car.s).i + Math.round((7 + Math.abs(car.v) * 0.32) / track.step));
     const tx = track.x[i] - Math.sin(track.heading[i]) * car.target;
@@ -1202,7 +1233,7 @@ const Sim = (() => {
     solve();
     improve(2, timeCost, [[24, 4], [12, 4], [6, 4], [3, 4], [1, 2], [12, 2], [6, 2], [3, 2], [1, 1], [12, 4], [6, 4], [3, 4], [12, 2], [6, 2], [3, 2], [6, 1], [3, 1], [3, 0.5], [1, 0.5], [3, 0.25], [0, 0.3], [1, 0.2]]);
     const h = x.map((_, i) => Math.atan2(z[at(i + 1)] - z[at(i - 1)], x[at(i + 1)] - x[at(i - 1)]));
-    return lines[key] = { x, z, d, h, k, v, corners: findCorners(d, v) };
+    return lines[key] = { x, z, d, h, k, v, time: ds.reduce((sum, m, i) => sum + m / v[i], 0), corners: findCorners(d, v) };
   }
   function findCorners(d, v) { // 코너마다 제동 시작(entry), 가장 느린 곳(apex), 안쪽에 붙는 곳(clip), 빠져나온 곳(exit)
     const { N, at, step, curve } = track, list = [];
@@ -1230,10 +1261,11 @@ const Sim = (() => {
     });
     return corners;
   }
-  function expertInput(car) { // 라인의 굽은 만큼 핸들을 꺾고, 벗어난 만큼 바로잡음
+  function expertInput(car, shift = 0, pace = 1, limit = Infinity) { // shift: 추월하느라 라인에서 벗어난 거리. 라인의 굽은 만큼 핸들을 꺾고, 벗어난 만큼 바로잡음
     const line = racingLine(), f = car.s / track.step, i = track.at(Math.floor(f)), j = track.at(i + 1), mix = a => a[i] + (a[j] - a[i]) * (f - Math.floor(f));
     const ahead = line.k[track.at(Math.round(f + car.v * 0.012 / track.step))], off = wrapAngle(car.h + Math.atan2(car.slip, Math.max(car.v, 5)) - line.h[i] - wrapAngle(line.h[j] - line.h[i]) * (f - Math.floor(f)));
-    const yaw = car.v * ahead - 7 * off - 12 * (car.d - mix(line.d)) / Math.max(car.v, 8), want = mix(line.v);
+    const yaw = car.v * ahead - 7 * off - 12 * (car.d - mix(line.d) - shift) / Math.max(car.v, 8), fast = mix(line.v), side = Math.min(1, Math.abs(shift) / 3.6);
+    const want = Math.min((fast + (Math.min(fast, track.speed[i]) - fast) * side) * pace * Math.sqrt(grip(car) / (wet ? 0.74 : 1)), limit); // 라인 밖에서는 가운데로 달릴 때의 속도로
     return { throttle: car.v < want, brake: car.v > want + 0.35, steer: clamp(yaw / Math.max(car.maxYaw || Math.min(car.v / 9, GRIP * grip(car) / Math.max(car.v, 1), 2.2), 0.2), -1, 1) };
   }
   function jump(race, s) { // 관람 중 그 자리로 옮김. 다음에 출발선을 지날 때부터 다시 시간을 잼
@@ -1319,9 +1351,10 @@ const Sim = (() => {
     track = tracks[map];
     level = LEVELS[levelIndex];
     wet = rain;
+    if (level.pro) level.pace = wet ? 0.97 : Math.min(1, racingLine().time / (track.record - START_LOSS));
     const cars = [...AI_CARS, { isPlayer: true, pace: 0.9, lane: 0 }].map((info, k) => {
       const s = track.length - 8 - k * 8, i = track.at(Math.round(s / track.step)), d = k % 2 ? 3 : -3, h = track.heading[i];
-      return { ...info, x: track.x[i] - Math.sin(h) * d, z: track.z[i] + Math.cos(h) * d, h, s, d, target: d,
+      return { ...info, x: track.x[i] - Math.sin(h) * d, z: track.z[i] + Math.cos(h) * d, h, s, d, target: level.pro ? d - racingLine().d[i] : d,
         v: 0, slip: 0, steer: 0, throttle: false, brake: false, hit: 0, hitGap: 0, spin: 0, spinWay: 0, spinGap: 0, health: 100, outTime: 0, maxYaw: 0, gear: 1, rpm: IDLE_RPM, shiftCut: 0, auto: true, passSide: 0,
         tyre: rain ? 'rain' : 'dry', startTyre: rain ? 'rain' : 'dry', box: k, pit: null, pitted: false, passed: 0, progress: 0, missed: false, lapStart: 0, laps: [], finish: null };
     });
@@ -4402,6 +4435,11 @@ addEventListener('keydown', e => {
   if (e.target === $('myName')) { if (e.key === 'Enter' && !e.isComposing) e.target.blur(); return; } // 이름을 쓰는 동안에는 게임 키를 끔
   if (e.target === $('menuLang')) return; // 언어 목록은 브라우저가 처리
   startAudio();
+  if (e.code === 'F1' || !$('help').hidden) { // 조작 방법이 열려 있는 동안 경기는 멈춤
+    e.preventDefault();
+    if (!e.repeat && /^(F1|Escape)$/.test(e.code)) toggleHelp();
+    return;
+  }
   if (inMenu) {
     if (intro) { // 출발 전 연출: Enter는 건너뛰기, Esc는 설정으로 돌아가기
       e.preventDefault();
@@ -4653,7 +4691,7 @@ function updateSound(dt) {
   if (!audio) return;
   const { ctx, layers } = audio, t = ctx.currentTime;
   const set = (param, value, time = 0.03) => param.setTargetAtTime(value, t, time);
-  set(audio.master.gain, muted || inMenu && !intro ? 0 : p.finish === null ? 0.9 : 0.35, 0.1);
+  set(audio.master.gain, muted || !$('help').hidden || inMenu && !intro ? 0 : p.finish === null ? 0.9 : 0.35, 0.1);
   set(audio.room.gain, THEMES[mapIndex].echo, 0.2); // 도심은 건물 때문에 더 울림
 
   // 엔진: 현재 RPM 양옆의 두 구간을 섞고, 가속 페달에 따라 가속음과 감속음을 섞음
@@ -4906,7 +4944,7 @@ function updateTalk() {
     hush();
     talk = { race, now: null, corners: findCorners(track), corner: null, cornerAt: 0, health: 100, damageAt: 0, ahead: null, place: 0, placeAt: 0, positionAt: 0, passer: null, intro: false, go: false, lap: 0, over: false, outro: '', used: new Set(), idleAt: t, quietAt: t, grassAt: -Infinity, grassFrom: null, pit: null, pitDone: false, order: 0, rival: null };
   }
-  if (!inMenu && !race.watch) callRace(p, t);
+  if (!inMenu && !race.watch && $('help').hidden) callRace(p, t);
   const m = talk.now;
   if (m && m.end === Infinity && t >= m.speakAt) speak(m);
   if (m && t >= m.end) {
@@ -5068,8 +5106,9 @@ function drawHud() {
   $('lapTime').innerHTML = race.watch && p.passed < 1 ? tr('준비 랩') : cells(fmt(p.finish === null ? race.time - p.lapStart : last));
   $('totalTime').innerHTML = cells(fmt(p.finish ?? race.time));
   const [, , recordTime, recordDriver, recordCar] = RECORDS[mapIndex];
-  $('worldRecord').lastChild.textContent = `${recordTime} ${tr(`${recordDriver}, ${recordCar}`)}`;
-  $('times').textContent = `${loc('직전 랩', 'Last')} ${last ? fmt(last) : '-'} / ${race.watch ? 'AI ' : ''}${loc('최고 랩', 'Best')} ${bestLap < Infinity ? fmt(bestLap) : '-'}${race.watch && bestLaps[mapIndex] < Infinity ? ` / ${loc('내 최고 랩', 'Your best')} ${fmt(bestLaps[mapIndex])}` : ''}`;
+  $('worldRecord').lastChild.textContent = `${recordTime}\n${tr(`${recordDriver}, ${recordCar}`).replace(', ', '\n')}`; // 시간, 선수, 팀을 한 줄씩
+  $('times').innerHTML = [[loc('직전 랩', 'Last'), last], [(race.watch ? 'AI ' : '') + loc('최고 랩', 'Best'), bestLap], ...(race.watch && bestLaps[mapIndex] < Infinity ? [[loc('내 최고 랩', 'Your best'), bestLaps[mapIndex]]] : [])]
+    .map(([name, time]) => `<div><span class="label">${name}</span><b>${time && time < Infinity ? fmt(time) : '-'}</b></div>`).join('');
   const speed = `${Math.round(Math.abs(p.v) * 3.6)}`;
   $('speed').textContent = speed;
   $('speed').setAttribute('x', [...speed].map((_, i) => 140 + (i - (speed.length - 1) / 2) * 34).join(' ')); // 숫자 자리를 고정
@@ -5203,6 +5242,7 @@ function drawRecords() {
   $('resetSeason').hidden = !season.length || done;
   $('calendar').querySelector('.next')?.scrollIntoView({ block: 'center' });
 }
+function toggleHelp() { if (!intro && (inMenu || !race.watch)) $('help').hidden = !$('help').hidden; } // 관람 화면에는 조작 설명이 따로 있음
 function openRecords() { $('records').hidden = false; drawRecords(); }
 function closeRecords() { $('records').hidden = true; drawMenu(); }
 function resetSeason() { season = []; localStorage.removeItem('f1-season'); drawRecords(); }
@@ -5227,6 +5267,7 @@ const RECORDS = [
   [9.29, 45.62, '1:20.901', '랜도 노리스', '맥라렌 2025'], [-3.61, 40.47, '1:35.587', '조지 러셀', '메르세데스 2026'],
   [49.85, 40.37, '1:43.009', '샤를 르클레르', '페라리 2019'], [29.4, 40.95, '1:24.770', '후안 파블로 몬토야', '맥라렌 2005'],
 ];
+Sim.tracks.forEach((t, i) => { const [m, sec] = RECORDS[i][2].split(':'); t.record = m * 60 + +sec; }); // 난이도 최상에서 상대가 맞출 시간
 Sim.tracks.forEach((t, i) => {
   const card = document.createElement('div'), [, , time, driver, car] = RECORDS[i], x = Math.min(...t.x), z = Math.min(...t.z);
   card.innerHTML = `<svg viewBox="${x - 15} ${z - 15} ${Math.max(...t.x) - x + 30} ${Math.max(...t.z) - z + 30}"><path pathLength="1" d="M${t.x.map((v, k) => `${v.toFixed(0)} ${t.z[k].toFixed(0)}`).join('L')}Z"/></svg>
@@ -5417,6 +5458,8 @@ $('menu').addEventListener('lostpointercapture', () => $('menu').classList.remov
 for (const [id, toggle] of [['menuDrive', toggleWatch], ['menuTime', toggleTime], ['menuWeather', toggleWeather], ['menuTyre', toggleTyre], ['menuMode', toggleShift]]) $(id).querySelectorAll('button').forEach(el => el.addEventListener('click', () => { el.blur(); if (!el.classList.contains('on')) toggle(); }));
 addEventListener('resize', () => { if (inMenu) drawMenu(); }); // 지도를 창 크기에 맞춤
 for (const [id, act] of [['openRecords', openRecords], ['closeRecords', closeRecords], ['playRound', playRound], ['nextRound', startRound], ['resetSeason', () => { if (confirm(tr('지금까지의 월드투어 기록을 모두 지우고 1라운드부터 다시 할까요?'))) resetSeason(); }]]) $(id).addEventListener('click', e => { e.currentTarget.blur(); act(); });
+$('help').addEventListener('click', e => { if (e.target === $('help')) toggleHelp(); });
+for (const id of ['helpHint', 'closeHelp']) $(id).addEventListener('click', e => { e.currentTarget.blur(); toggleHelp(); });
 $('records').addEventListener('click', e => { if (e.target === $('records')) closeRecords(); }); // 창 바깥을 누르면 닫음
 $('menuSound').addEventListener('click', e => { e.currentTarget.blur(); toggleSound(); });
 // 카드와 지도 이름표까지 다 만든 뒤 바뀌지 않는 글자를 모아 둠
@@ -5460,7 +5503,7 @@ renderer.setAnimationLoop(now => {
   const dt = clamp((now - prev) / 1000, 0, 0.1);
   prev = now;
   const n = Math.ceil(dt * 120);
-  if (!inMenu) for (let i = 0; i < n; i++) Sim.step(race, readInput(dt / n), dt / n);
+  if (!inMenu && $('help').hidden) for (let i = 0; i < n; i++) Sim.step(race, readInput(dt / n), dt / n);
   if (intro) moveIntro(dt);
   if (touring()) moveTour(looking || intro ? dt : 0);
   drawCars(dt);
