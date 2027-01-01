@@ -11,14 +11,22 @@
   #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
   .hud { position: fixed; background: rgba(16, 20, 26, .78); border-radius: 6px; padding: 12px 16px; pointer-events: none; }
   .label { font-size: 12px; color: #b4bfca; }
-  #race { left: 20px; top: 20px; display: flex; gap: 22px; }
-  #race b { display: block; font-size: 30px; line-height: 1.15; }
-  #race small { font-size: 17px; color: #b4bfca; }
-  #times { left: 20px; top: 104px; font-size: 14px; line-height: 1.6; }
-  #worldRecord { left: 20px; top: 158px; padding: 7px 16px; border-left: 3px solid #e10600; font-size: 13px; line-height: 1.45; }
+  /* 왼쪽 위 카드: 한 줄에 하나씩, 숫자가 바뀌어도 너비가 그대로 */
+  #race { position: fixed; left: 20px; top: 20px; display: flex; flex-direction: column; gap: 5px; width: 280px; font-variant-numeric: tabular-nums; }
+  #race .hud { position: static; padding: 0 14px; white-space: nowrap; }
+  #race .card { display: flex; justify-content: space-between; height: 34px; }
+  #race .card div { display: flex; flex: 1; align-items: center; justify-content: space-between; }
+  #race .card div + div { margin-left: 24px; }
+  #race .card b { font-size: 22px; line-height: 1; }
+  #race i { display: inline-block; width: .64em; font-style: normal; text-align: center; } /* 숫자마다 같은 너비의 칸: 시간이 흘러도 떨리지 않음 */
+  #race small { font-size: 14px; color: #b4bfca; }
+  #race #times { height: 32px; font-size: 13px; line-height: 32px; }
+  #race #worldRecord { padding: 5px 11px; border-left: 3px solid #e10600; font-size: 13px; line-height: 19px; }
   #worldRecord b { font-size: 12px; color: #ffd23c; }
-  body.watch #worldRecord { left: 210px; top: 20px; } /* 관람에서는 아래에 코너 정보가 있어 옆으로 */
-  #board { --row: clamp(15px, (100vh - 328px) / 20, 25px); left: 20px; top: 218px; padding: 5px; list-style: none; font-size: calc(var(--row) * .6); font-weight: 600; }
+  body.watch #race { width: 330px; }
+  body.watch #race .card div { margin: 0; }
+  body.watch #race #worldRecord { position: fixed; left: 358px; top: 20px; } /* 관람에서는 아래에 코너 정보가 있어 옆으로 */
+  #board { --row: clamp(15px, (100vh - 338px) / 20, 25px); left: 20px; top: 228px; padding: 5px; list-style: none; font-size: calc(var(--row) * .6); font-weight: 600; }
   #board li { display: grid; grid-template-columns: 1.7em 2.5em 3em 1.9em; align-items: center; column-gap: .55em; height: var(--row); padding: 0 .4em; border-radius: 3px; white-space: nowrap; }
   #board span { text-align: right; color: #b4bfca; }
   #board svg { display: block; width: 100%; height: calc(var(--row) * .8); }
@@ -44,15 +52,15 @@
   #pitMark { position: absolute; top: -5px; bottom: -5px; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 8px #000; }
   #map { right: 20px; top: 20px; padding: 8px; }
   #map canvas { display: block; width: 200px; height: 130px; margin: 0 auto; }
-  #dash { right: 20px; bottom: 20px; width: 300px; }
-  #damage { right: 20px; bottom: 157px; width: 300px; display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 14px; }
+  #dash { right: 20px; bottom: 20px; width: 300px; height: 222px; padding: 10px; text-align: center; }
+  #damage { right: 20px; bottom: 249px; width: 300px; display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 14px; }
   #damage svg { display: block; width: 78px; fill: #3ecf72; }
   #damage .row { display: flex; align-items: baseline; justify-content: space-between; }
   #damage b { font-size: 24px; }
   #healthBar { height: 10px; margin-top: 6px; background: #333c47; border-radius: 3px; overflow: hidden; }
   #healthFill { height: 100%; transform-origin: left; background: #3ecf72; }
   #damage.hit { background: rgba(201, 42, 30, .9); }
-  #radio { right: 20px; bottom: 234px; width: 300px; border-left: 4px solid var(--team); }
+  #radio { right: 20px; bottom: 326px; width: 300px; border-left: 4px solid var(--team); }
   #radio .row { display: flex; align-items: center; justify-content: space-between; }
   #radio p { margin-top: 5px; font-size: 16px; font-weight: 700; line-height: 1.4; word-break: keep-all; }
   #radioWave { display: flex; align-items: center; gap: 3px; height: 16px; }
@@ -60,11 +68,13 @@
   #radioWave i:nth-child(2n) { animation-duration: .34s; }
   #radioWave i:nth-child(3n) { animation-duration: .42s; }
   @keyframes wave { from { transform: scaleY(.2); } }
-  #dash .row { display: flex; align-items: flex-end; justify-content: space-between; }
-  #speed { font-size: 58px; font-weight: 800; line-height: 1; }
-  #gear { font-size: 58px; font-weight: 800; line-height: 1; color: #ffd23c; }
-  #rpmBar { height: 12px; margin: 10px 0 8px; background: #333c47; border-radius: 3px; overflow: hidden; }
-  #rpmFill { height: 100%; width: 100%; transform-origin: left; background: #3ecf72; }
+  /* 계기판: F1 중계 화면처럼 얇은 RPM 눈금을 도는 바늘, 가운데 속도, 아래 기어 */
+  #dash svg { display: block; width: 280px; }
+  #dash text { fill: #c3ccd5; font-size: 11px; font-weight: 700; text-anchor: middle; }
+  #dash #speed { fill: #fff; font-size: 54px; font-weight: 900; }
+  #dash #gear { fill: #ffd23c; font-size: 34px; font-weight: 900; }
+  #dash circle { fill: none; stroke-width: 6; }
+  #needle { transform-origin: 140px 130px; transition: transform .05s linear; fill: #fff; }
   #mode { font-size: 14px; font-weight: 700; }
   #help { left: 20px; bottom: 20px; font-size: 13px; line-height: 1.7; }
   #help kbd { font: inherit; font-weight: 700; color: #ffd23c; }
@@ -84,7 +94,7 @@
   #result button + button { margin-top: 8px; }
   #result button:not(:first-of-type), #result #nextRound[hidden] ~ #toMenu { background: #333c47; }
   #result #nextRound[hidden] + button { background: #ff4b1f; }
-  #watch { left: 20px; top: 159px; width: 330px; max-height: calc(100vh - 179px); overflow-y: auto; pointer-events: auto; }
+  #watch { left: 20px; top: 135px; width: 330px; max-height: calc(100vh - 155px); overflow-y: auto; pointer-events: auto; }
   #watchFacts { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
   #watchFacts b { display: block; font-size: 20px; }
   #watchCorner { margin-top: 12px; padding-top: 10px; border-top: 1px solid #333c47; }
@@ -109,7 +119,7 @@
   #watchKeys em { font-style: normal; font-weight: 700; color: #3ecf72; }
   #watchKeys em:nth-of-type(2) { color: #ff6a5c; }
   #watchKeys em:nth-of-type(3) { color: #ffd23c; }
-  body.watch :is(#board, #damage, #help, #go, #race > :first-child, #race small) { display: none; }
+  body.watch :is(#board, #damage, #help, #go, #totalCard, #race > :first-child > :first-child, #race small) { display: none; }
   body.menu .hud:not(#loading) { display: none; }
   #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: clamp(20px, 4vw, 56px); overflow-y: auto; background: linear-gradient(rgba(12, 16, 22, .6), rgba(12, 16, 22, 0) 30%, rgba(12, 16, 22, 0) 55%, rgba(12, 16, 22, .75)); }
   #menu { cursor: grab; touch-action: pan-y; }
@@ -316,13 +326,16 @@
 </head>
 <body class="menu">
 <canvas id="view"></canvas>
-<div class="hud" id="race">
-  <div><span class="label">순위</span><b><span id="pos"></span><small>/20</small></b></div>
-  <div><span class="label">랩</span><b><span id="lap"></span><small>/3</small></b></div>
-  <div><span class="label">랩타임</span><b id="lapTime"></b></div>
+<div id="race">
+  <div class="hud card">
+    <div><span class="label">순위</span><b><span id="pos"></span><small>/20</small></b></div>
+    <div><span class="label">랩</span><b><span id="lap"></span><small>/3</small></b></div>
+  </div>
+  <div class="hud card"><div><span class="label">랩타임</span><b id="lapTime"></b></div></div>
+  <div class="hud card" id="totalCard"><div><span class="label">전체 시간</span><b id="totalTime"></b></div></div>
+  <div class="hud" id="times"></div>
+  <div class="hud" id="worldRecord"><b>WORLD RECORD</b><div></div></div>
 </div>
-<div class="hud" id="times"></div>
-<div class="hud" id="worldRecord"><b>WORLD RECORD</b><div></div></div>
 <ol class="hud" id="board"></ol>
 <div class="hud" id="watch" hidden>
   <div id="watchFacts"><div><span class="label">최고 속도</span><b></b></div><div><span class="label">가장 빠른 코너</span><b></b></div><div><span class="label">지금 횡가속도</span><b></b></div></div>
@@ -342,9 +355,14 @@
   <div><div class="row"><span class="label">차량 내구도</span><b id="health"></b></div><div id="healthBar"><div id="healthFill"></div></div><div class="label" id="healthCost"></div></div>
 </div>
 <div class="hud" id="dash">
-  <div class="row"><div><span id="speed"></span> <span class="label">km/h</span></div><div id="gear"></div></div>
-  <div id="rpmBar"><div id="rpmFill"></div></div>
-  <div class="row"><span id="mode"></span><span class="label" id="rpm"></span></div>
+  <svg viewBox="0 0 280 180">
+    <g transform="rotate(160 140 130)"><circle cx="140" cy="130" r="119" pathLength="360" stroke="#3a444f" stroke-dasharray="220 140"/><circle cx="140" cy="130" r="119" pathLength="360" stroke="#8f1a10" stroke-dasharray="0 205 15 140"/><circle id="rpmFill" cx="140" cy="130" r="119" pathLength="360"/></g>
+    <g id="rpmMarks"></g>
+    <path id="needle" d="M137 40L139 6h2L143 40z"/>
+    <text id="speed" y="112"></text><text x="140" y="129">KM/H</text>
+    <text id="gear" x="140" y="167"></text>
+  </svg>
+  <span id="mode"></span>
 </div>
 <div class="hud" id="help">
   <kbd>↑</kbd> 가속 &nbsp;<kbd>↓</kbd> 브레이크 &nbsp;<kbd>←</kbd> <kbd>→</kbd> 조향<br>
@@ -455,7 +473,7 @@
 <script>
   // 화면 언어: 한국어가 기본이고, 영어는 아래 표에서 찾아 바꿈. 숫자가 섞이는 문장은 그 자리에서 loc(한국어, 영어)로 씀
   const EN = {
-    'F1 레이싱': 'F1 RACING', '레이싱': 'RACING', '순위': 'Position', '랩': 'Lap', '랩타임': 'Lap time', '최고 속도': 'Top speed', '가장 빠른 코너': 'Fastest corner',
+    'F1 레이싱': 'F1 RACING', '레이싱': 'RACING', '순위': 'Position', '랩': 'Lap', '랩타임': 'Lap time', '전체 시간': 'Total time', '최고 속도': 'Top speed', '가장 빠른 코너': 'Fastest corner',
     '지금 횡가속도': 'Lateral G now', '진입': 'Entry', '정점': 'Apex', '탈출': 'Exit', '가속': 'Throttle', '제동': 'Brake', '핸들': 'Steering', '이전 코너': 'Previous corner',
     '다음 코너': 'Next corner', '최고 속도 구간': 'Top speed section', '가장 느린 코너': 'Slowest corner', '초록': 'Green', '빨강': 'Red', '노랑': 'Yellow', '코너 한계 속도': 'Corner limit',
     '시점': 'Camera', '처음부터': 'Restart', '소리': 'Sound', '메인 메뉴': 'Main menu', '차량 내구도': 'Car condition', '브레이크': 'Brake', '조향': 'Steer', '수동/자동': 'Manual/auto',
@@ -556,7 +574,7 @@ const Sim = (() => {
   // 난이도: damage = 내 차 파손 배율, flat = 배율 대신 충돌 한 번에 깎이는 고정값(%), pace = 상대 차 속도 배율
   const LEVELS = [{ name: '최하', flat: 1, pace: 0.85 }, { name: '하', flat: 1, pace: 1 }, { name: '중', damage: 1, pace: 1 }, { name: '상', damage: 1.5, pace: 1.03 }];
   const HIT_GAP = 0.5; // flat일 때, 이 시간(초) 안에 이어진 접촉은 한 번의 충돌로 침
-  // 피트레인: 위치는 출발선 기준 거리(m). 1랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
+  // 피트레인: 위치는 출발선 기준 거리(m). 2랩 끝에 begin에서 자동 주행으로 넘어가 lane부터 제한 속도, end에서 다시 직접 운전. d = 중앙선에서 오른쪽으로 떨어진 거리
   const PIT = { begin: -235, turn: -160, lane: -116, out: 140, end: 185, d: 17, boxD: 21, limit: 80 / 3.6, jack: 0.6, sweep: 0.75, zone: [0.55, 0.8], penalty: 0.45 };
   const SPIN_RATE = 0.22; // 비 오는 날 드라이 타이어로 코너를 돌 때 1초마다 미끄러질 확률
   const WET_DRAG = 1.35; // 젖은 노면의 저항 배율
@@ -1389,7 +1407,7 @@ const Sim = (() => {
         stepCar(c, { throttle: false, brake: c.v > 1, steer: 0 }, dt);
         continue;
       }
-      if (!race.watch && !c.pitted && !c.laps.length && !c.missed && c.passed > track.checkpoints / 2 && c.s > track.length + PIT.begin) enterPit(c); // 1랩을 돌면 피트로
+      if (!race.watch && !c.pitted && c.laps.length === 1 && !c.missed && c.passed > track.checkpoints * 1.5 && c.s > track.length + PIT.begin) enterPit(c); // 2랩을 돌면 피트로
       if (c.pit) { stepPit(c, active, dt); continue; }
       const ai = !c.isPlayer || c.finish !== null; // 완주한 플레이어 차는 자동으로 계속 주행
       if (c.isPlayer && c.finish !== null) c.auto = true;
@@ -4987,6 +5005,10 @@ function callRace(p, t) {
 }
 
 // --- HUD ---
+for (let i = 0; i <= 12; i++) { // RPM 눈금: 1000마다 선, 2000마다 숫자
+  const a = (i / 12 * 220 + 160) * Math.PI / 180, color = i > 10 ? '#ff6a58' : '#c3ccd5', at = r => `${(140 + Math.cos(a) * r).toFixed(1)} ${(130 + Math.sin(a) * r).toFixed(1)}`, [x, y] = at(95).split(' ');
+  $('rpmMarks').insertAdjacentHTML('beforeend', `<path d="M${at(113)}L${at(i % 2 ? 109 : 105)}" stroke="${color}" stroke-width="2"/>${i % 2 ? '' : `<text x="${x}" y="${+y + 4}" style="fill: ${color}">${i}</text>`}`);
+}
 const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 const mapCanvas = document.querySelector('#map canvas'), map = mapCanvas.getContext('2d');
 let mapX, mapY, mapPath;
@@ -5042,16 +5064,20 @@ function drawHud() {
   drawWatch(p);
   $('pos').textContent = race.order.indexOf(p) + 1;
   $('lap').textContent = Math.min(Sim.LAPS, p.laps.length + 1);
-  $('lapTime').textContent = race.watch && p.passed < 1 ? tr('준비 랩') : fmt(p.finish === null ? race.time - p.lapStart : last);
+  const cells = text => text.replace(/\d/g, '<i>$&</i>');
+  $('lapTime').innerHTML = race.watch && p.passed < 1 ? tr('준비 랩') : cells(fmt(p.finish === null ? race.time - p.lapStart : last));
+  $('totalTime').innerHTML = cells(fmt(p.finish ?? race.time));
   const [, , recordTime, recordDriver, recordCar] = RECORDS[mapIndex];
   $('worldRecord').lastChild.textContent = `${recordTime} ${tr(`${recordDriver}, ${recordCar}`)}`;
   $('times').textContent = `${loc('직전 랩', 'Last')} ${last ? fmt(last) : '-'} / ${race.watch ? 'AI ' : ''}${loc('최고 랩', 'Best')} ${bestLap < Infinity ? fmt(bestLap) : '-'}${race.watch && bestLaps[mapIndex] < Infinity ? ` / ${loc('내 최고 랩', 'Your best')} ${fmt(bestLaps[mapIndex])}` : ''}`;
-  $('speed').textContent = Math.round(Math.abs(p.v) * 3.6);
+  const speed = `${Math.round(Math.abs(p.v) * 3.6)}`;
+  $('speed').textContent = speed;
+  $('speed').setAttribute('x', [...speed].map((_, i) => 140 + (i - (speed.length - 1) / 2) * 34).join(' ')); // 숫자 자리를 고정
   $('gear').textContent = p.v < -0.3 ? 'R' : p.gear;
   const r = p.rpm / Sim.MAX_RPM;
-  $('rpmFill').style.transform = `scaleX(${r})`;
-  $('rpmFill').style.background = r > 0.93 ? '#ff2b1c' : r > 0.8 ? '#ffd23c' : '#3ecf72';
-  $('rpm').textContent = `${Math.round(p.rpm / 100) * 100} RPM`;
+  $('needle').style.transform = `rotate(${r * 220 - 110}deg)`;
+  $('rpmFill').style.strokeDasharray = `${r * 220} 360`;
+  $('rpmFill').style.stroke = r > 0.93 ? '#ff2b1c' : r > 0.8 ? '#ffd23c' : '#3ecf72';
   $('mode').textContent = `${race.watch ? 'AI' : tr(p.auto ? '자동' : '수동')} ${loc('변속', 'gears')} · ${tr(p.tyre === 'rain' ? '레인' : '드라이')} ${loc('타이어', 'tyres')}${race.rain && p.tyre !== 'rain' ? loc(' (미끄러움!)', ' (slippery!)') : ''}`;
 
   const reverse = p.v > 5 && Math.abs(p.d) < 12 && Math.cos(p.h - track.heading[track.at(Math.round(p.s / track.step))]) < -0.3;
